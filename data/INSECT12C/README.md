@@ -1,39 +1,32 @@
 # INSECT12C
 
-These 1,800 soybean insect photos and their annotations come from [Everton Tetila and colleagues’ INSECT12C dataset](https://github.com/EvertonTetila/INSECT12C-Dataset/tree/ffa37d73b7a0bece6385236b336ab4c36497bc27). The authors describe the dataset in [*YOLO performance analysis for real-time detection of soybean pests* (2024)](https://doi.org/10.1016/j.atech.2024.100405).
+Everton Tetila and colleagues collected 1,800 photos of pests on soybean plants. We used their photos and boxes and counted all 12 pest categories as one class, `insect`. [Original dataset](https://github.com/EvertonTetila/INSECT12C-Dataset/tree/ffa37d73b7a0bece6385236b336ab4c36497bc27) · [Paper](https://doi.org/10.1016/j.atech.2024.100405)
 
-Each photo sits beside its YOLO text label and original XML annotation. The upstream archive supplied only XML for `img1146`, so its YOLO label was converted from that annotation.
+We set aside 10 photos for the smoke test. Three more had no timestamp. We split the rest into training, validation, and test.
 
-Four training labels disagreed with that conversion and were aligned in place. The split did not change.
+| Folder | Photos | Labeled insects |
+| --- | ---: | ---: |
+| Training (`train/`) | 1,497 | 2,310 |
+| Validation (`val/`) | 150 | 219 |
+| Test (`test/`) | 140 | 208 |
+| Set aside (`reserve/`) | 13 | 21 |
 
-| Photo | Change |
-| --- | --- |
-| `train/img631` | Removed a zero-width box on the right edge (`xmin` = `xmax` = 600). It marked no pixels. |
-| `train/img182` | Restored an `Euschistus heros` adult that was in the XML and missing from the text label. |
-| `train/img824` | Replaced the text box with the XML box. The two differed by about 15 pixels. |
-| `train/img528` | Copied a second insect from the text label into the XML. The text file already contained it. |
+Two photos showed the same beetle one second apart. The old split put one in training and one in test. We kept both in validation so the model couldn't learn from one and get credit for finding the same beetle in the other. [First photo](val/img23.JPG) · [Second photo](val/img1058.JPG)
 
-Training box counts are unchanged: the removed box and the restored box cancel. Every text label now matches its XML.
+## Label fixes
 
-## Physical split
+- `img182` was missing an insect in its YOLO label. We copied the box from the XML.
+- `img528` was missing a second insect in its XML. We copied the box from the YOLO label.
+- `img631` had a box with zero width. We removed it.
+- `img824` had two versions of the same box. We used the XML coordinates.
 
-| Folder | Photos | Labeled boxes | Capture groups with active photos |
-| --- | ---: | ---: | ---: |
-| `train/` | 1,497 | 2,310 | 59 |
-| `val/` | 150 | 219 | 11 |
-| `test/` | 140 | 208 | 14 |
-| `reserve/` | 13 | 21 | — |
+We also converted the existing XML for `img1146` into its missing YOLO label.
 
-The [notebook](../../02_stock_insect_baseline.ipynb) and [Ultralytics config](../../insect12c.yaml) read the three active folders directly. The config is for single-class detection (`single_cls=True`). Each text annotation retains its original species ID from [classes.txt](classes.txt). To use Joshua's training script with these folders, pass `--data insect12c.yaml --single-cls` from the repository root.
+<details>
+<summary>How we grouped the photos</summary>
 
-## How photos were grouped
+We grouped consecutive photos taken with the same camera model on the same day when they were at most 60 seconds apart. We joined groups when the photos or insect crops showed another [visual match](visual_group_links.csv). We kept photos related to the smoke test in training. We split whole groups with seed 117 and balanced the labeled insect counts by species. Training and test each cover all 12 categories. Validation covers 11.
 
-The numbered archives contain repeated shots of insects. For example, `img23` and `img1058` show the same beetle on a leaf one second apart. The earlier archive split put one in test and one in training. Both now live in `val/`.
+The [notebook](../../02_stock_insect_baseline.ipynb) reads the folders above. The labels keep their original [species IDs](classes.txt). To train on the grouped split with [the training script](../../scripts/finetune.py), pass `--data insect12c.yaml --single-cls` from the repository root. [Dataset configuration](../../insect12c.yaml)
 
-Within each capture date and camera model, consecutive shots at most 60 seconds apart form a burst. A search using whole-photo features and annotated insect crops identified additional links across bursts. Those [visual links](visual_group_links.csv) join bursts before assigning folders. Grouping is transitive. A burst can contain different insects, and the dataset has no persistent IDs for individual insects.
-
-The ten original smoke-test photos (`img1`–`img10`) and three photos without an original capture timestamp (`img273`, `img770`, and `img781`) are in `reserve/`. The active relatives of smoke-test photos were assigned to training. The notebook uses the existing preview copies only in its smoke-test cell.
-
-Whole groups were assigned using labeled-box counts to balance species coverage, with a fixed seed of 117. Training and test each include all 12 original categories. Validation includes 11. Only one group eligible for a holdout contained the *Nezara viridula* nymph category, and it was assigned to test.
-
-Capture dates can appear in multiple active folders. This split evaluates other capture bursts in the same collection. Use a checkpoint trained from stock on these folders for that evaluation. The preceding archive split is preserved in Git at `c6d9d06`.
+</details>
