@@ -1,0 +1,14 @@
+{
+  "model": "Mosaic training",
+  "epoch": 59,
+  "recall": 0.9041095890410958,
+  "precision": 0.8215767634854771,
+  "checkpoint": "C:\\Users\\thepi\\Documents\\GitHub\\CS-117-Insect-Detection\\runs\\final_insect_training\\mosaic\\weights\\best_val_recall.pt",
+  "weights": "insect_detector.pt",
+  "ultralytics": "8.4.192",
+  "prompt": "insect",
+  "image_size": 640,
+  "confidence": 0.25,
+  "nms_iou": 0.45,
+  "match_iou": 0.5
+}

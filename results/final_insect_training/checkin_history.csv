@@ -1,0 +1,4 @@
+epoch,train_box_loss,val_box_loss,train_tp,train_fp,train_fn,train_recall,train_precision,train_mAP50,val_tp,val_fp,val_fn,val_recall,val_precision,val_mAP50,test_tp,test_fp,test_fn,test_recall,test_precision,test_mAP50
+1,1.82365,1.6831,,,,,,,,,,,,,,,,,,
+2,1.76356,1.76153,,,,,,,,,,,,,,,,,,
+3,1.66377,1.6125,1668,441,642,0.7220779220779221,0.7908961593172119,0.6864878279908619,153,38,66,0.6986301369863014,0.8010471204188482,0.6703517079603791,155,35,53,0.7451923076923077,0.8157894736842105,0.7171324500813611
