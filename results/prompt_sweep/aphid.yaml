@@ -1,0 +1,6 @@
+names:
+- aphid
+path: /Users/williampark/Desktop/projects/school_cv/CS-117-Insect-Detection
+test: data/INSECT12C/test
+train: data/INSECT12C/train
+val: data/INSECT12C/val
