@@ -9,3 +9,12 @@ val.txt
 test.txt
 text_embeddings_clip_ViT-B_32.pt
 /yolov8s-worldv2.pt
+
+
+# from William
+
+# audit_overlays is for seeing the boxes around the insects
+/audit_overlays 
+.DS_Store
+will_testing.ipynb
+check_dataset.py
