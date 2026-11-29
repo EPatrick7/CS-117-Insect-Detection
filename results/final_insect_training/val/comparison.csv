@@ -1,0 +1,5 @@
+tp,fp,fn,recall,precision,mAP50_checkin,model,epoch,split,images,confidence,match_iou,nms_iou,image_size,checkpoint,ap_floor,mAP50_full_curve
+0,0,219,0.0,,0.0,Stock baseline,0,val,150,0.25,0.5,0.45,640,models\yolov8s-worldv2.pt,0.001,0.01
+153,38,66,0.6986301369863014,0.8010471204188482,0.6703517079603791,3 Epoch Checkin Model,3,val,150,0.25,0.5,0.45,640,runs\insect_burst_experiments\finetune-3\weights\best.pt,0.001,0.8086426039632857
+175,32,44,0.7990867579908676,0.8454106280193237,0.7790789368121482,100 Epoch Training,100,val,150,0.25,0.5,0.45,640,C:\Users\thepi\Documents\GitHub\CS-117-Insect-Detection\runs\final_insect_training\plain-2\weights\last.pt,0.001,0.8690283631958131
+190,46,29,0.867579908675799,0.8050847457627118,0.8507381647976308,100 Epoch + Mosaic Augments),100,val,150,0.25,0.5,0.45,640,C:\Users\thepi\Documents\GitHub\CS-117-Insect-Detection\runs\final_insect_training\mosaic\weights\last.pt,0.001,0.9069096211234551
