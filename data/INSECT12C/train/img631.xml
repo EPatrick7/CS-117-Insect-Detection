@@ -12,18 +12,6 @@
 	</size>
 	<segmented>0</segmented>
 	<object>
-		<name>Euschistus_heros_ninfa</name>
-		<pose>Unspecified</pose>
-		<truncated>1</truncated>
-		<difficult>0</difficult>
-		<bndbox>
-			<xmin>600</xmin>
-			<ymin>9</ymin>
-			<xmax>600</xmax>
-			<ymax>158</ymax>
-		</bndbox>
-	</object>
-	<object>
 		<name>Anticarsia_gemmatalis</name>
 		<pose>Unspecified</pose>
 		<truncated>0</truncated>

@@ -4,6 +4,17 @@ These 1,800 soybean insect photos and their annotations come from [Everton Tetil
 
 Each photo sits beside its YOLO text label and original XML annotation. The upstream archive supplied only XML for `img1146`, so its YOLO label was converted from that annotation.
 
+Four training labels disagreed with that conversion and were aligned in place. The split did not change.
+
+| Photo | Change |
+| --- | --- |
+| `train/img631` | Removed a zero-width box on the right edge (`xmin` = `xmax` = 600). It marked no pixels. |
+| `train/img182` | Restored an `Euschistus heros` adult that was in the XML and missing from the text label. |
+| `train/img824` | Replaced the text box with the XML box. The two differed by about 15 pixels. |
+| `train/img528` | Copied a second insect from the text label into the XML. The text file already contained it. |
+
+Training box counts are unchanged: the removed box and the restored box cancel. Every text label now matches its XML.
+
 ## Physical split
 
 | Folder | Photos | Labeled boxes | Capture groups with active photos |
