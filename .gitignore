@@ -18,3 +18,4 @@ text_embeddings_clip_ViT-B_32.pt
 .DS_Store
 will_testing.ipynb
 check_dataset.py
+backups/
