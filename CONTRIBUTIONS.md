@@ -5,7 +5,7 @@ We started with [Ultralytics’ YOLO-World implementation](https://github.com/ul
 ## Joshua Nunez
 
 - Wrote the fine-tuning script that runs Ultralytics’ trainer on the soybean dataset. [Training script](scripts/finetune.py)
-- Set up the original training, validation, and test lists using the dataset’s archive folders. [Original split code](https://github.com/EPatrick7/CS-117-Insect-Detection/commit/ae8186d)
+- Set up the initial training, validation, and test lists for the training workflow. [Initial split code](https://github.com/EPatrick7/CS-117-Insect-Detection/commit/ae8186d)
 - Tested and debugged the training workflow in Google Colab. [Contribution notes](https://github.com/EPatrick7/CS-117-Insect-Detection/commit/142902f)
 - Wrote a script that runs a detector on a folder of photos and saves its predicted boxes for each photo. [Prediction script](scripts/predict.py)
 - Wrote the tool that matches predicted boxes to hand-labeled insects. It saves crops of missed insects and false alarms so the team can inspect them. [Error analysis script](scripts/error_analysis.py)
@@ -16,10 +16,9 @@ We started with [Ultralytics’ YOLO-World implementation](https://github.com/ul
 - Set up the team repository from Ultralytics’ YOLO-World starter. [Initial commit](https://github.com/EPatrick7/CS-117-Insect-Detection/commit/0d02f21)
 - Wrote the smoke-test notebook to try the pretrained model on ten soybean photos and see which insects it picked up. [Smoke-test notebook](01_yolo_world_v2.ipynb)
 - Added the INSECT12C photos and their original annotations to the repository. [Dataset import](https://github.com/EPatrick7/CS-117-Insect-Detection/commit/2158a5b)
-- Ran the first three-epoch fine-tuning experiment using Joshua’s training setup. [Check-in experiment](https://github.com/EPatrick7/CS-117-Insect-Detection/commit/c6d9d06)
+- Ran an early three-epoch trial using Joshua’s training setup. [Training trial](https://github.com/EPatrick7/CS-117-Insect-Detection/commit/c6d9d06)
 - Put Xavier’s baseline and the three-epoch results into the team’s check-in notebook so readers could compare both models on the same photos. [Check-in notebook](02_stock_insect_baseline.ipynb)
-- Caught a problem with the original split. Two photos of the same beetle, taken one second apart, had landed in training and test. [Dataset notes](data/INSECT12C/README.md)
-- Rebuilt the training, validation, and test folders to keep repeat shots together. [Split revision](https://github.com/EPatrick7/CS-117-Insect-Detection/commit/95b40e7)
+- Audited related photos, built the group-based split, and trained the reported three-epoch model on it. [Split revision](https://github.com/EPatrick7/CS-117-Insect-Detection/commit/95b40e7) · [Check-in notebook](02_stock_insect_baseline.ipynb)
 - Ran two 100-epoch experiments from the same pretrained weights, one with mosaic augmentation and one without, to measure its effect. [Training notebook](03_deeper_insect_training.ipynb)
 - Scored all four models on the same 150 validation photos and saved the comparison table. [Validation scores](results/final_insect_training/val/comparison.csv)
 - Plotted how precision and recall changed as the confidence cutoff moved. [Precision–recall curve](results/final_insect_training/val/precision_recall.png)
@@ -43,9 +42,12 @@ We started with [Ultralytics’ YOLO-World implementation](https://github.com/ul
 - Added captioned, side-by-side photos showing where the newer model improved, including a bug in shadow and a beetle at the edge of a leaf. [Captioned comparisons](https://github.com/EPatrick7/CS-117-Insect-Detection/commit/a8050ab)
 
 ## Presentation
-Slide 0: Title (All)
-Slide 1: Question: Eric
-Slide 2: Data & Baseline: William
-Slide 3: What We Did: Josh
-Slide 4-5: The Result: Eric
-Slide 6: Where It Fails: Xavier
+
+| Slide | Topic | Speaker |
+| --- | --- | --- |
+| 0 | Title | All four teammates |
+| 1 | Question | Eric |
+| 2 | Data & Baseline | William |
+| 3 | What We Did | Josh |
+| 4–5 | The Result | Eric |
+| 6 | Where It Fails | Xavier |

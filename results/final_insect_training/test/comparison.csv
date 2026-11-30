@@ -1,0 +1,3 @@
+tp,fp,fn,recall,precision,mAP50_checkin,model,epoch,split,images,confidence,match_iou,nms_iou,image_size,checkpoint,ap_floor,mAP50_full_curve
+0,0,208,0.0,,0.0,Stock baseline,0,test,140,0.25,0.5,0.45,640,models\yolov8s-worldv2.pt,0.001,0.00014705882352941178
+183,38,25,0.8798076923076923,0.8280542986425339,0.8636072731781337,Shared detector,59,test,140,0.25,0.5,0.45,640,models\trained\insect_detector.pt,0.001,0.906192144975602
