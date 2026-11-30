@@ -290,7 +290,7 @@ def _recipe(label, overrides, epochs):
     return settings
 
 
-def train_augmentation_runs(recipes, settings, *, on_completed=None):
+def train_augmentation_runs(recipes, settings, *, on_completed=None, allow_training=True):
     """Train the configured recipes in order, reusing completed runs with the same inputs."""
     prepared = {label: _recipe(label, changes, settings.epochs) for label, changes in recipes.items()}
     pipeline_versions = {}
@@ -299,4 +299,5 @@ def train_augmentation_runs(recipes, settings, *, on_completed=None):
         if uses_letterbox_image_pipeline(args) and any(getattr(args, key) for key in COLOR_AND_FLIP):
             # Earlier isolated HSV/flip trials used a different padding transform.
             pipeline_versions[label] = "letterbox_before_hsv_and_flips_v1"
-    return run_recipes(prepared, pipeline_versions, settings, train_model, on_completed=on_completed)
+    return run_recipes(prepared, pipeline_versions, settings, train_model,
+                       on_completed=on_completed, allow_training=allow_training)

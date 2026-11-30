@@ -23,6 +23,8 @@ from ultralytics.data.base import BaseDataset
 from ultralytics.data.utils import check_det_dataset, img2label_paths
 from ultralytics.utils.torch_utils import strip_optimizer
 
+from .exports import export_completed_run, load_exported_runs, portable_signature
+
 
 def file_sha256(path):
     """Identify a checkpoint or input file by its contents."""
@@ -174,7 +176,7 @@ def _keep_system_awake():
 
 
 @_keep_system_awake()
-def run_recipes(prepared, pipeline_versions, settings, train_model, *, on_completed=None):
+def run_recipes(prepared, pipeline_versions, settings, train_model, *, on_completed=None, allow_training=True):
     """Return each recipe's completed run folder, training in order when necessary."""
     if not prepared:
         return {}
@@ -189,6 +191,7 @@ def run_recipes(prepared, pipeline_versions, settings, train_model, *, on_comple
     inputs.update({split: split_sha256(settings.dataset, split) for split in ("train", "val")})
 
     root = Path(settings.runs).resolve() / "augmentations"
+    exported = load_exported_runs(settings)
     completed = {}
     for label, augmentations in prepared.items():
         expected = {**common, **augmentations}
@@ -201,8 +204,14 @@ def run_recipes(prepared, pipeline_versions, settings, train_model, *, on_comple
         slug = re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")[:40] or "recipe"
         stem = f"{slug}-{digest}"
         attempt_name = re.compile(rf"{re.escape(stem)}(?:-\d+)?")
-        folder = None
+        saved = next((run for run in exported if run["label"] == label
+                      and run["manifest"].get("signature") == portable_signature(signature)), None)
+        folder = saved["folder"] if saved is not None else None
+        if folder is not None:
+            print(f"Reusing exported {label}: {folder}")
         for attempt in sorted(root.glob(f"{stem}*")):
+            if folder is not None:
+                break
             if attempt_name.fullmatch(attempt.name) and completed_run(
                 attempt, expected, scoring, recall_patience=recall_patience,
             ):
@@ -210,6 +219,11 @@ def run_recipes(prepared, pipeline_versions, settings, train_model, *, on_comple
                 print(f"Reusing {label}: {folder}")
                 break
         if folder is None:
+            if not allow_training:
+                raise FileNotFoundError(
+                    f"No completed {label} run matches the current data and settings. "
+                    "Restore its exported checkpoints or explicitly enable new training."
+                )
             new_run = train_model(f"augmentations/{stem}", settings.epochs, settings=settings,
                                   recall_patience=recall_patience, **augmentations)
             folder = Path(new_run).resolve()
@@ -217,6 +231,7 @@ def run_recipes(prepared, pipeline_versions, settings, train_model, *, on_comple
                 raise RuntimeError(f"{label}: trainer returned an unexpected run directory: {folder}.")
             if not completed_run(folder, expected, scoring, recall_patience=recall_patience):
                 raise RuntimeError(f"{label}: training did not produce a complete matching run in {root}.")
+        folder = export_completed_run(label, folder, settings, signature=signature)
         completed[label] = folder
         _release_training_memory()
         if on_completed is not None:
