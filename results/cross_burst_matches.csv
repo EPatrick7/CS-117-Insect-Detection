@@ -1,0 +1,10 @@
+photo_a,split_a,burst_a,captured_a,camera_a,photo_b,split_b,burst_b,captured_b,camera_b,seconds_apart,good_matches,inliers,inlier_ratio,agreement,overlap,same_split,known_visual_link
+img781,reserve,90,,,img1349,val,53,2018-02-13 17:43:52,SM-G930F,,227,216,0.952,0.983,0.934,False,True
+img869,train,20,2018-02-13 16:14:08,SM-G570M,img870,train,44,2018-02-13 16:14:09,SM-G930F,1,31,13,0.419,0.488,0.339,True,False
+img33,test,19,2018-02-08 10:48:30,Lenovo K10a40,img860,test,41,2018-02-08 10:50:03,SM-G930F,93,50,14,0.280,0.468,0.638,True,True
+img57,test,19,2018-02-08 10:48:40,Lenovo K10a40,img860,test,41,2018-02-08 10:50:03,SM-G930F,83,71,28,0.394,0.466,0.535,True,True
+img119,test,19,2018-02-08 10:49:06,Lenovo K10a40,img634,test,41,2018-02-08 10:50:14,SM-G930F,68,34,17,0.500,0.462,0.253,True,True
+img1609,train,81,2018-02-20 10:11:17,SM-G930F,img1548,train,82,2018-02-20 10:15:23,SM-G930F,246,39,16,0.410,0.428,0.710,True,True
+img82,test,19,2018-02-08 10:49:04,Lenovo K10a40,img628,test,41,2018-02-08 10:49:58,SM-G930F,54,61,40,0.656,0.389,0.358,True,True
+img82,test,19,2018-02-08 10:49:04,Lenovo K10a40,img634,test,41,2018-02-08 10:50:14,SM-G930F,70,33,16,0.485,0.388,0.229,True,True
+img45,test,19,2018-02-08 10:48:33,Lenovo K10a40,img860,test,41,2018-02-08 10:50:03,SM-G930F,90,35,12,0.343,0.374,0.619,True,False

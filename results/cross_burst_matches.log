@@ -1,0 +1,17 @@
+Cross-burst similarity
+2026-11-29 17:37
+
+Photos: 1800 across train, val, test, and reserve.
+Bursts: 91. Photos without a timestamp: 3.
+A burst is consecutive shots from one camera at most 60 seconds apart. Same-burst pairs were not compared.
+Other pairs taken within 600 seconds were matched with SIFT and a homography.
+Candidates compared: 26123.
+A pair is kept when the warp of one photo onto the other lines up: at least 12 inliers, agreement >= 0.37, overlap >= 0.2.
+
+Lookalike pairs: 9.
+Training photos that match a val or test photo: 0.
+
+No training photo matches a validation or test photo.
+Nothing was removed from the training set.
+
+Pair table: results/cross_burst_matches.csv
