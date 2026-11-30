@@ -43,5 +43,9 @@ We started with [Ultralytics’ YOLO-World implementation](https://github.com/ul
 - Added captioned, side-by-side photos showing where the newer model improved, including a bug in shadow and a beetle at the edge of a leaf. [Captioned comparisons](https://github.com/EPatrick7/CS-117-Insect-Detection/commit/a8050ab)
 
 ## Presentation
-
-Speaker assignments and slide numbers are pending team confirmation.
+Slide 0: Title (All)
+Slide 1: Question: Eric
+Slide 2: Data & Baseline: William
+Slide 3: What We Did: Josh
+Slide 4-5: The Result: Eric
+Slide 6: Where It Fails: Xavier
