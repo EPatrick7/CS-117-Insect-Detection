@@ -13,6 +13,7 @@ class ExperimentSettings:
     """Use the same training and scoring settings for all models in a comparison."""
 
     epochs: int = PUBLISHED_CONTROL_EPOCHS
+    recall_patience: int = 0
     batch_size: int = 4
     image_size: int = 640
     seed: int = 0

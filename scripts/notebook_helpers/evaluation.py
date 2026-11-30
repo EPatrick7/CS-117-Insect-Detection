@@ -235,8 +235,8 @@ def _measure_test_rows(selected, rows, partial, settings):
         _write_csv(pl.DataFrame([r for r in rows if "recall" in r]), partial)
 
 
-def save_test_counts(comparison_runs, folder, settings):
-    """Save final-checkpoint test counts, reusing measurements of the same weights and inputs."""
+def save_test_counts(comparison_runs, folder, settings, *, selected_epochs=None):
+    """Score supplied checkpoints, optionally recording validation-selected and stopped epochs."""
     folder.mkdir(parents=True, exist_ok=True)
     output = folder / "test_counts.csv"
     partial = folder / "test_counts.partial.csv"
@@ -246,7 +246,7 @@ def save_test_counts(comparison_runs, folder, settings):
         image_size=settings.image_size, batch=EVALUATION_BATCH, single_cls=True, augment=False,
         ultralytics_version=version("ultralytics"), test_sha256=split_sha256(settings.dataset, "test"),
     )
-    models = [("Check-in", 3, settings.trained / "checkin_epoch_3.pt")]
+    models = [("Check-in", 3, 3, settings.trained / "checkin_epoch_3.pt")]
     for label, history, weights in comparison_runs:
         if history is None:
             if Path(weights).name not in {
@@ -254,15 +254,28 @@ def save_test_counts(comparison_runs, folder, settings):
                 f"mosaic_epoch_{PUBLISHED_CONTROL_EPOCHS}.pt",
             }:
                 raise ValueError(f"Cannot determine the final epoch for {label} without its training history.")
-            epoch = PUBLISHED_CONTROL_EPOCHS
+            stopped_epoch = PUBLISHED_CONTROL_EPOCHS
         else:
-            epoch = history["epoch"][-1]
-        models.append((label, epoch, weights))
+            if history.is_empty():
+                raise ValueError(f"Cannot determine the stopped epoch for {label} from an empty history.")
+            stopped_epoch = int(history["epoch"][-1])
+        epoch = stopped_epoch
+        if selected_epochs is not None:
+            if label not in selected_epochs:
+                raise ValueError(f"Missing validation-selected epoch for {label}.")
+            epoch = selected_epochs[label]
+            if type(epoch) is not int or not 1 <= epoch <= stopped_epoch:
+                raise ValueError(f"Invalid validation-selected epoch for {label}: {epoch}.")
+            if history is None or epoch not in history["epoch"].to_list():
+                raise ValueError(f"The selected epoch for {label} must have validation history.")
+        models.append((label, epoch, stopped_epoch, weights))
     rows = []
     reused, missing = [], []
-    for label, epoch, weights in models:
+    for label, epoch, stopped_epoch, weights in models:
         key = {**protocol, "checkpoint_sha256": file_sha256(weights)}
         row = dict(model=label, epoch=epoch, checkpoint=str(weights), **key)
+        if selected_epochs is not None:
+            row["stopped_epoch"] = stopped_epoch
         previous = next((r for r in cached if all(r.get(k) == v for k, v in key.items())), None)
         if previous is None:
             missing.append(row)

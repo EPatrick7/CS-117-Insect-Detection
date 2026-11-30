@@ -1,8 +1,10 @@
 """Configure YOLO-World training and record comparable measurements after each epoch."""
 
 import csv
+import json
 import math
 import random
+import tempfile
 from collections.abc import Mapping
 from functools import partial
 from pathlib import Path
@@ -57,7 +59,10 @@ def use_letterbox_image_pipeline(dataset):
 class InsectTrainer(WorldTrainer):
     """Train all species as the single text class insect."""
 
-    best_recall_and_precision = (-1.0, -1.0)
+    def __init__(self, *args, **kwargs):
+        self.best_recall_and_precision = (-1.0, -1.0)
+        self.best_validation_epoch = 0
+        super().__init__(*args, **kwargs)
 
     def get_dataset(self):
         data = super().get_dataset()
@@ -88,7 +93,7 @@ def score_epoch(trainer, settings):
         np.random.set_state(numpy_state)
 
 
-def record_epoch(trainer, settings):
+def record_epoch(trainer, settings, *, recall_patience=0):
     """Write fixed-threshold metrics and retain the best validation-recall checkpoint."""
     train, val = score_epoch(trainer, settings)
     row = {
@@ -108,9 +113,16 @@ def record_epoch(trainer, settings):
         writer.writerow(row)
 
     rank = (val["recall"], val["precision"])
+    if not all(math.isfinite(value) for value in rank):
+        raise ValueError("Validation recall and precision must be finite.")
     if rank > trainer.best_recall_and_precision:
         save_checkpoint(trainer.last, trainer.last.with_name("best_val_recall.pt"))
         trainer.best_recall_and_precision = rank
+        trainer.best_validation_epoch = row["epoch"]
+    if recall_patience and row["epoch"] - trainer.best_validation_epoch >= recall_patience:
+        trainer.stop = True
+        print(f"Validation recall/precision did not improve for {recall_patience} epochs; "
+              f"stopping at epoch {row['epoch']} (best epoch {trainer.best_validation_epoch}).", flush=True)
 
 
 def read_history(csv_path, settings, *, expected_epochs=None):
@@ -130,10 +142,14 @@ def read_history(csv_path, settings, *, expected_epochs=None):
     return history
 
 
-def train_model(name, epochs, mosaic, settings, *, close_mosaic=0, **augmentations):
-    """Start with the pretrained YOLO-World weights, train for the requested epochs, and return the run folder."""
+def train_model(name, epochs, mosaic, settings, *, close_mosaic=0, recall_patience=0, **augmentations):
+    """Train from stock weights, optionally stopping on validation recall, and return the run folder."""
+    if type(epochs) is not int or epochs < 1:
+        raise ValueError("epochs must be a positive integer.")
+    if type(recall_patience) is not int or recall_patience < 0:
+        raise ValueError("recall_patience must be a nonnegative integer; zero disables early stopping.")
     model = YOLOWorld(str(Path(settings.stock_weights).resolve()))
-    model.add_callback("on_model_save", partial(record_epoch, settings=settings))
+    model.add_callback("on_model_save", partial(record_epoch, settings=settings, recall_patience=recall_patience))
     model.train(
         trainer=InsectTrainer, project=str(settings.runs), name=name, data=str(settings.dataset),
         epochs=epochs, batch=settings.batch_size, imgsz=settings.image_size, seed=settings.seed,
@@ -142,12 +158,50 @@ def train_model(name, epochs, mosaic, settings, *, close_mosaic=0, **augmentatio
     )
 
     folder = Path(model.trainer.save_dir)
-    read_history(folder / "epoch_curves.csv", settings, expected_epochs=epochs)
+    actual_epochs = model.trainer.epoch + 1
+    if not 1 <= actual_epochs <= epochs or (not recall_patience and actual_epochs != epochs):
+        raise ValueError(f"Expected {'at most ' if recall_patience else ''}{epochs} completed epochs, "
+                         f"got {actual_epochs} in {folder}.")
+    history = read_history(folder / "epoch_curves.csv", settings, expected_epochs=actual_epochs)
+    best_row = history.sort(
+        ["val_recall", "val_precision", "epoch"], descending=[True, True, False],
+    ).row(0, named=True)
+    best_epoch = best_row["epoch"]
+    if best_epoch != model.trainer.best_validation_epoch:
+        raise ValueError(f"Selected checkpoint epoch disagrees with validation history in {folder}.")
+    if actual_epochs < epochs and actual_epochs - best_epoch < recall_patience:
+        raise ValueError(f"Training ended before the epoch limit or validation patience in {folder}.")
     weights = folder / "weights"
     best = weights / "best_val_recall.pt"
     save_checkpoint(best, best, strip=True)
-    # The queue requires this final export before it can reuse a completed run.
-    save_checkpoint(weights / "last.pt", weights / f"epoch_{epochs}.pt")
+    final = weights / f"epoch_{actual_epochs}.pt"
+    # Export validation-selected and actual final weights before marking a run complete.
+    save_checkpoint(weights / "last.pt", final)
+    summary = {
+        "schema_version": 1,
+        "max_epochs": epochs,
+        "epochs_completed": actual_epochs,
+        "best_epoch": best_epoch,
+        "best_recall": best_row["val_recall"],
+        "best_precision": best_row["val_precision"],
+        "recall_patience": recall_patience,
+        "stop_reason": "epoch_limit" if actual_epochs == epochs else "patience",
+        "selection_metric": "validation recall, then precision, then earlier epoch",
+        "history": "epoch_curves.csv",
+        "checkpoint": best.relative_to(folder).as_posix(),
+        "checkpoint_sha256": file_sha256(best),
+        "final_checkpoint": final.relative_to(folder).as_posix(),
+        "final_checkpoint_sha256": file_sha256(final),
+        "last_checkpoint": "weights/last.pt",
+    }
+    with tempfile.NamedTemporaryFile(dir=folder, suffix=".json", mode="w", encoding="utf-8", delete=False) as stream:
+        staged = Path(stream.name)
+        json.dump(summary, stream, indent=2, allow_nan=False)
+        stream.write("\n")
+    try:
+        staged.replace(folder / "run_summary.json")
+    finally:
+        staged.unlink(missing_ok=True)
     print(f"Run folder: {folder}")
     return folder
 
@@ -236,7 +290,7 @@ def _recipe(label, overrides, epochs):
     return settings
 
 
-def train_augmentation_runs(recipes, settings):
+def train_augmentation_runs(recipes, settings, *, on_completed=None):
     """Train the configured recipes in order, reusing completed runs with the same inputs."""
     prepared = {label: _recipe(label, changes, settings.epochs) for label, changes in recipes.items()}
     pipeline_versions = {}
@@ -245,4 +299,4 @@ def train_augmentation_runs(recipes, settings):
         if uses_letterbox_image_pipeline(args) and any(getattr(args, key) for key in COLOR_AND_FLIP):
             # Earlier isolated HSV/flip trials used a different padding transform.
             pipeline_versions[label] = "letterbox_before_hsv_and_flips_v1"
-    return run_recipes(prepared, pipeline_versions, settings, train_model)
+    return run_recipes(prepared, pipeline_versions, settings, train_model, on_completed=on_completed)
