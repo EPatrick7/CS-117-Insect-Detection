@@ -1,0 +1,4 @@
+model,epoch,checkpoint,split,confidence,match_iou,nms_iou,image_size,batch,single_cls,augment,ultralytics_version,test_sha256,checkpoint_sha256,images,tp,fp,fn,recall
+Check-in,3,models\trained\checkin_epoch_3.pt,test,0.25,0.5,0.45,640,8,true,false,8.4.192,38951a727e8223e8d86fb48b7b36f04e3de6fffb022350406c2a67f4b1696aff,4626f4fcf969cfa5dd1124b6b3eef6b7553f6ad8558d34403d08c54fe78d5ee3,140,155,35,53,0.7451923076923077
+Mosaic off,100,models\trained\plain_epoch_100.pt,test,0.25,0.5,0.45,640,8,true,false,8.4.192,38951a727e8223e8d86fb48b7b36f04e3de6fffb022350406c2a67f4b1696aff,9d0ed653d69177a59aa5bc30734a63f50c37672fe90e36b846cb3d938b328f0b,140,168,20,40,0.8076923076923077
+Mosaic on,100,models\trained\mosaic_epoch_100.pt,test,0.25,0.5,0.45,640,8,true,false,8.4.192,38951a727e8223e8d86fb48b7b36f04e3de6fffb022350406c2a67f4b1696aff,0acdabfd9627fa9a906ec8dd3341c93434187b4a8f9a8b7c32c76ec984596138,140,182,26,26,0.875
