@@ -1,0 +1,9 @@
+model,selected_epoch,trained_epochs,confidence,match_iou,nms_iou,image_size,split,images,labeled_insects,found,missed,false_alarms,recall,precision,source
+Stock,0,0,0.25,0.5,0.45,640,test,140,208,0,208,0,0.0,,results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv
+Check-in,3,3,0.25,0.5,0.45,640,test,140,208,155,53,35,0.7451923076923077,0.8157894736842105,results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv
+No augmentation,5,100,0.25,0.5,0.45,640,test,140,208,150,58,78,0.7211538461538461,0.6578947368421053,results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv
+Mosaic only,24,100,0.25,0.5,0.45,640,test,140,208,173,35,80,0.8317307692307693,0.6837944664031621,results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv
+Shifts and zoom only,41,100,0.25,0.5,0.45,640,test,140,208,165,43,43,0.7932692307692307,0.7932692307692307,results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv
+HSV only,7,100,0.25,0.5,0.45,640,test,140,208,154,54,74,0.7403846153846154,0.6754385964912281,results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv
+Horizontal flip only,22,100,0.25,0.5,0.45,640,test,140,208,162,46,47,0.7788461538461539,0.7751196172248804,results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv
+All augmentation,59,100,0.25,0.5,0.45,640,test,140,208,183,25,38,0.8798076923076923,0.8280542986425339,results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv

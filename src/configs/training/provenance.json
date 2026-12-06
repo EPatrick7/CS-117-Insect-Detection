@@ -1,0 +1,82 @@
+{
+  "checkin": {
+    "arguments_file": "checkin.yaml",
+    "original_arguments_path": "runs/insect_burst_experiments/finetune-3/args.yaml",
+    "original_arguments_sha256": "9528aa70293485ee890d39c8e04904ffb12a5f109ec6cb6bda5eae53d80ce2cd",
+    "published_checkpoint": "models/trained/checkin_epoch_3.pt",
+    "published_checkpoint_sha256": "4626f4fcf969cfa5dd1124b6b3eef6b7553f6ad8558d34403d08c54fe78d5ee3",
+    "training_labels": "before-4630e48",
+    "ultralytics": "8.4.192",
+    "pipeline_version": null
+  },
+  "combined-no-mosaic": {
+    "arguments_file": "combined-no-mosaic.yaml",
+    "original_arguments_path": "runs/final_insect_training/plain-2/args.yaml",
+    "original_arguments_sha256": "235d6d7d15420586b8001c684007e6cb5fc3b9f9ebd5d037b2a802adae9b15b0",
+    "published_checkpoint": "models/trained/plain_epoch_100.pt",
+    "published_checkpoint_sha256": "9d0ed653d69177a59aa5bc30734a63f50c37672fe90e36b846cb3d938b328f0b",
+    "training_labels": "before-4630e48",
+    "ultralytics": "8.4.192",
+    "pipeline_version": null
+  },
+  "combined-all": {
+    "arguments_file": "combined-all.yaml",
+    "original_arguments_path": "runs/final_insect_training/mosaic/args.yaml",
+    "original_arguments_sha256": "e36a32aec709360b7e7f3c26e0d7e63323d0c6f03b6a8e34ec1877d1b0d05276",
+    "published_checkpoint": "models/trained/mosaic_epoch_100.pt",
+    "published_checkpoint_sha256": "0acdabfd9627fa9a906ec8dd3341c93434187b4a8f9a8b7c32c76ec984596138",
+    "training_labels": "before-4630e48",
+    "ultralytics": "8.4.192",
+    "pipeline_version": null
+  },
+  "no-augmentation": {
+    "arguments_file": "no-augmentation.yaml",
+    "original_arguments_path": "models/trained/augmentations/no-augmentation-6496ac4178cf/args.yaml",
+    "original_arguments_sha256": "de6d9f8e7c76700e34293a490876b4acbcf8e6d936ae7e0ddc1500047f704f76",
+    "published_checkpoint": "models/trained/augmentations/no-augmentation-6496ac4178cf/epoch_100.pt",
+    "published_checkpoint_sha256": "71c5a968bd41c088bd4288b4306f75d275ff5055058862a725eac5c20ef9d078",
+    "training_labels": "current",
+    "ultralytics": "8.4.192",
+    "pipeline_version": null
+  },
+  "mosaic-only": {
+    "arguments_file": "mosaic-only.yaml",
+    "original_arguments_path": "models/trained/augmentations/mosaic-only-33682c5f4359/args.yaml",
+    "original_arguments_sha256": "dbee11e8992f2124a1889d7d0766a47a25a9c18aba284536993b7cdb145a66d1",
+    "published_checkpoint": "models/trained/augmentations/mosaic-only-33682c5f4359/epoch_100.pt",
+    "published_checkpoint_sha256": "2c58e198de0f9b88ff25569ae94cca07c4653b290b5f39280d9894e3e6ebaaf9",
+    "training_labels": "current",
+    "ultralytics": "8.4.192",
+    "pipeline_version": null
+  },
+  "shifts-zoom": {
+    "arguments_file": "shifts-zoom.yaml",
+    "original_arguments_path": "models/trained/augmentations/shifts-and-zoom-only-b97942399438/args.yaml",
+    "original_arguments_sha256": "b7fdad7193f15d267c377beb86910b1b43d83d097ea76e16461a998b7098b338",
+    "published_checkpoint": "models/trained/augmentations/shifts-and-zoom-only-b97942399438/epoch_100.pt",
+    "published_checkpoint_sha256": "bf162cb9fc36372920a2ef33acafc25a9ba4db5e0ff7926f238eee2363336a9f",
+    "training_labels": "current",
+    "ultralytics": "8.4.192",
+    "pipeline_version": null
+  },
+  "hsv": {
+    "arguments_file": "hsv.yaml",
+    "original_arguments_path": "models/trained/augmentations/hsv-only-854a27e193bc-2/args.yaml",
+    "original_arguments_sha256": "69a86f9918f57ccb2127aea840a58b7389cf2b7efb57690aad5b3517cd1beb5c",
+    "published_checkpoint": "models/trained/augmentations/hsv-only-854a27e193bc-2/epoch_100.pt",
+    "published_checkpoint_sha256": "97fdce98a604fd72ddff9f67a58e890faa337958e0a00521959ff9f544b051f4",
+    "training_labels": "current",
+    "ultralytics": "8.4.192",
+    "pipeline_version": "letterbox_before_hsv_and_flips_v1"
+  },
+  "horizontal-flip": {
+    "arguments_file": "horizontal-flip.yaml",
+    "original_arguments_path": "models/trained/augmentations/horizontal-flip-only-129ec945a67b/args.yaml",
+    "original_arguments_sha256": "eb8e28fb69fda3e5f839f8a4e48d7b81992b5a26be4fff9ecf863bc317e3d0ad",
+    "published_checkpoint": "models/trained/augmentations/horizontal-flip-only-129ec945a67b/epoch_100.pt",
+    "published_checkpoint_sha256": "1c5ac062d0e23f19f65de0f88f9720a20ed4cd4e35eaae7ada2523c242e1de0d",
+    "training_labels": "current",
+    "ultralytics": "8.4.192",
+    "pipeline_version": "letterbox_before_hsv_and_flips_v1"
+  }
+}

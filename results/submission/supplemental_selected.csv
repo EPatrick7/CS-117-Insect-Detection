@@ -1,0 +1,2 @@
+model,epoch,stopped_epoch,images,tp,fp,fn,recall,precision,validation_recall,source
+"Combined, no mosaic",69,100,140,172,24,36,0.8269230769230769,0.8775510204081632,0.8447488584474886,results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv

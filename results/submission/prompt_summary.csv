@@ -1,0 +1,5 @@
+split,confidence,prompts,images,labeled_insects,mean_recall,insect_matches,insect_false_alarms,insect_recall,source
+val,0.25,13,150,219,0.00035124692658939234,0,0,0.0,results/prompt_sweep/stock_prompt_sweep.csv
+val,0.01,13,150,219,0.005619950825430277,2,3,0.0091324200913242,results/prompt_sweep/stock_prompt_sweep.csv
+test,0.25,13,140,208,0.0,0,0,0.0,results/prompt_sweep/stock_prompt_sweep_test.csv
+test,0.01,13,140,208,0.00036982248520710064,0,8,0.0,results/prompt_sweep/stock_prompt_sweep_test.csv

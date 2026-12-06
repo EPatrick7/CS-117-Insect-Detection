@@ -1,0 +1,28 @@
+{
+  "environment": "Python 3.12; pinned CS117 environment; RTX 4070 Laptop GPU",
+  "scope": "A separate local clone with the uncommitted submission changes overlaid; no ignored training files copied.",
+  "checks": {
+    "readme_required_headings": "passed; exact five headings in required order",
+    "markdown_local_links": "passed",
+    "python_syntax_and_notebook_bootstrap": "passed",
+    "requirements_dry_run_and_pip_check": "passed in the existing environment; no fresh environment install performed",
+    "notebook_03_saved_mode_clean_copy": "passed",
+    "notebook_04_saved_mode_clean_copy": "passed; all nine models reused after byte-preserving Git checkout fix",
+    "selected_test_models": "all eight match saved TP, FP, and FN counts exactly",
+    "selected_validation_models": "all eight match saved validation recalls exactly",
+    "quick_training": "three full epochs completed in 300.36 seconds; 156 TP, 33 FP, 63 FN on validation",
+    "training_recipes": "all eight dry runs plus historical data staging and helper contract checks passed; full 100-epoch training not repeated",
+    "validation_prompt_sweep": "All 13 prompts at both cutoffs ran. At confidence 0.25, all counts and the 0.04% mean match. At 0.01, four prompts differ from the older saved CSV; insect now finds 3/219 (1.37%) versus the saved 2/219 (0.91%). Historical files were preserved.",
+    "test_prompt_sweep": {
+      "rows": 26,
+      "count_differences_from_saved": []
+    },
+    "quick_retrain_flag": "help, dry-run and isolated orchestration checks passed; no second training run",
+    "temporary_checkout_cleanup": "separate checkout recycled after verification"
+  },
+  "git": {
+    "head": "ccdda5b777483d6f9a1071958371e6cb0325e248",
+    "committed_by_this_task": false,
+    "staged_by_this_task": false
+  }
+}

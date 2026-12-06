@@ -1,0 +1,6 @@
+# Saved experiment signatures and export manifests use the original file bytes.
+# Preserve dataset/configuration and exported model bytes across Git checkouts.
+# In particular, the source annotations contain both LF and CRLF line endings.
+/insect12c.yaml -text
+/data/** -text
+/models/** -text

@@ -1,0 +1,3 @@
+prompt,split,conf,images,matches,false_alarms,misses,precision,recall,mAP50,mAP50_95
+animal,test,0.25,140,0,0,208,0.0,0.0,0.0,0.0
+animal,test,0.01,140,1,14,207,0.06666666666666667,0.004807692307692308,0.00041666666666666664,4.1666666666666665e-05

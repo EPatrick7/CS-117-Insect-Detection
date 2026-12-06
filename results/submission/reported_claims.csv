@@ -1,0 +1,46 @@
+claim,value,context,source,produced_by
+Stock: test recall,0.0%,0/208 insects; checkpoint epoch 0; confidence 0.25,results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv,python -m src.reproduce tables
+Stock: validation recall,0.0%,219 insects; checkpoint epoch 0; confidence 0.25,results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv,python -m src.reproduce tables
+Check-in: test recall,74.5%,155/208 insects; checkpoint epoch 3; confidence 0.25,results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv,python -m src.reproduce tables
+Check-in: validation recall,69.9%,219 insects; checkpoint epoch 3; confidence 0.25,results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv,python -m src.reproduce tables
+No augmentation: test recall,72.1%,150/208 insects; checkpoint epoch 5; confidence 0.25,results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv,python -m src.reproduce tables
+No augmentation: validation recall,74.4%,219 insects; checkpoint epoch 5; confidence 0.25,results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv,python -m src.reproduce tables
+Mosaic only: test recall,83.2%,173/208 insects; checkpoint epoch 24; confidence 0.25,results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv,python -m src.reproduce tables
+Mosaic only: validation recall,81.3%,219 insects; checkpoint epoch 24; confidence 0.25,results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv,python -m src.reproduce tables
+Shifts and zoom only: test recall,79.3%,165/208 insects; checkpoint epoch 41; confidence 0.25,results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv,python -m src.reproduce tables
+Shifts and zoom only: validation recall,86.3%,219 insects; checkpoint epoch 41; confidence 0.25,results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv,python -m src.reproduce tables
+HSV only: test recall,74.0%,154/208 insects; checkpoint epoch 7; confidence 0.25,results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv,python -m src.reproduce tables
+HSV only: validation recall,72.1%,219 insects; checkpoint epoch 7; confidence 0.25,results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv,python -m src.reproduce tables
+Horizontal flip only: test recall,77.9%,162/208 insects; checkpoint epoch 22; confidence 0.25,results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv,python -m src.reproduce tables
+Horizontal flip only: validation recall,79.5%,219 insects; checkpoint epoch 22; confidence 0.25,results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv,python -m src.reproduce tables
+All augmentation: test recall,88.0%,183/208 insects; checkpoint epoch 59; confidence 0.25,results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv,python -m src.reproduce tables
+All augmentation: validation recall,90.4%,219 insects; checkpoint epoch 59; confidence 0.25,results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv,python -m src.reproduce tables
+"Combined, no mosaic: test recall",82.7%,172/208 insects; checkpoint epoch 69; supplemental selected model,results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv,python -m src.reproduce tables
+"Combined, no mosaic: validation recall",84.5%,Checkpoint epoch 69; supplemental selected model,results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv,python -m src.reproduce tables
+Dataset train photos,1497,2310 labeled insects,data/INSECT12C/train,python -m src.reproduce tables
+Dataset val photos,150,219 labeled insects,data/INSECT12C/val,python -m src.reproduce tables
+Dataset test photos,140,208 labeled insects,data/INSECT12C/test,python -m src.reproduce tables
+Dataset reserve photos,13,21 labeled insects,data/INSECT12C/reserve,python -m src.reproduce tables
+Dataset photos,1800,All four folders,data/INSECT12C,python -m src.reproduce tables
+Original species,12,All species count as the single class insect,data/INSECT12C/classes.txt,python -m src.reproduce tables
+Recall target,70%,Team target; not a measured result,README.md,python -m src.reproduce tables
+Mosaic fixed-budget extra finds,14,Test set; epoch 100 for both models,results/final_insect_training/reference_comparison/test_counts.csv,python -m src.reproduce tables
+Mosaic fixed-budget extra false positives,6,Test set; epoch 100 for both models,results/final_insect_training/reference_comparison/test_counts.csv,python -m src.reproduce tables
+Check-in validation recall,69.86%,Three epochs; confidence 0.25; 150 photos; 219 insects,results/final_insect_training/val/comparison.csv,python -m src.reproduce tables
+Check-in validation precision,80.10%,Three epochs; confidence 0.25; 150 photos; 219 insects,results/final_insect_training/val/comparison.csv,python -m src.reproduce tables
+Check-in validation mAP50 at cutoff,0.6704,Three epochs; confidence 0.25; 150 photos; 219 insects,results/final_insect_training/val/comparison.csv,python -m src.reproduce tables
+Stock validation reference line,0.04%,Mean of 13 prompts at confidence 0.25; separate from the test baseline,results/prompt_sweep/stock_prompt_sweep.csv,python -m src.reproduce tables
+Historical check-in low-confidence recall,1.37%,Reported at confidence 0.01; saved curve at 0.010010 gives 1.37%,results/final_insect_training/val/confidence_curves.csv,python -m src.reproduce tables
+Later direct low-confidence insect sweep,0.91%,2/219 insects at confidence 0.01; this direct count differs from the saved curve,results/prompt_sweep/stock_prompt_sweep.csv,python -m src.reproduce tables
+Submission check: low-confidence insect recall,1.37%,3/219 insects at confidence 0.01,results/submission/recheck/prompts/val/insect.csv,python -m src.reproduce tables
+Shared detector test misses,25,208 insects; 140 photos; epoch 59; confidence 0.25,results/final_insect_training/test/comparison.csv,python -m src.reproduce tables
+Shared detector test false positives,38,208 insects; 140 photos; epoch 59; confidence 0.25,results/final_insect_training/test/comparison.csv,python -m src.reproduce tables
+Grid winner validation recall,91.78%,"201/219; epoch 78; lr=0.002, wd=0.001, momentum=0.9; selected by validation",results/all_augmentation_grid_search/best_config.json,python -m src.reproduce tables
+Grid winner validation precision,81.05%,"201 finds; 47 false positives; epoch 78; lr=0.002, wd=0.001, momentum=0.9",results/all_augmentation_grid_search/best_config.json,python -m src.reproduce tables
+Failure-analysis comparison,49 newly found; 4 newly missed,Custom box matcher on validation; it counts 154 and 199 finds. Canonical Ultralytics counts are 153 and 198.,src/notebooks/03_failure_analysis.ipynb,python -m src.reproduce tables
+Quick run validation finds,156,3 epochs; selected epoch 3; 156/219 validation insects; all augmentations; best saved hyperparameters,results/quick_run/epochs_3/summary.json,python -m src.quick_run
+Quick run validation misses,63,3 epochs; selected epoch 3; 156/219 validation insects; all augmentations; best saved hyperparameters,results/quick_run/epochs_3/summary.json,python -m src.quick_run
+Quick run validation false positives,33,3 epochs; selected epoch 3; 156/219 validation insects; all augmentations; best saved hyperparameters,results/quick_run/epochs_3/summary.json,python -m src.quick_run
+Quick run validation recall,71.23%,3 epochs; selected epoch 3; 156/219 validation insects; all augmentations; best saved hyperparameters,results/quick_run/epochs_3/summary.json,python -m src.quick_run
+Quick run validation precision,82.54%,3 epochs; selected epoch 3; 156/219 validation insects; all augmentations; best saved hyperparameters,results/quick_run/epochs_3/summary.json,python -m src.quick_run
+Quick run elapsed seconds,300.36,Recorded run; reused_completed_run=False; runtime depends on hardware,results/quick_run/epochs_3/summary.json,python -m src.quick_run

@@ -1,0 +1,20 @@
+{
+  "epochs_completed": 3,
+  "best_epoch": 3,
+  "selection": "validation recall, then precision, then earlier epoch",
+  "validation": {
+    "box_loss": 1.65906,
+    "tp": 156,
+    "fp": 33,
+    "fn": 63,
+    "recall": 0.7123287671232876,
+    "precision": 0.8253968253968254,
+    "mAP50": 0.6942337840762967
+  },
+  "reused_completed_run": false,
+  "elapsed_seconds": 300.36,
+  "checkpoint": "models/trained/quick_run/augmentations/all-augmentations-9ffd52466c40/best_val_recall.pt",
+  "final_checkpoint": "models/trained/quick_run/augmentations/all-augmentations-9ffd52466c40/epoch_3.pt",
+  "history": "results/quick_run/epochs_3/training_history.csv",
+  "curves": "results/quick_run/epochs_3/all-augmentations_learning_curves.png"
+}

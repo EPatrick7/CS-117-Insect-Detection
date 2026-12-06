@@ -1,0 +1,5 @@
+split,images,labeled_insects,species,source
+train,1497,2310,12,data/INSECT12C/train
+val,150,219,11,data/INSECT12C/val
+test,140,208,12,data/INSECT12C/test
+reserve,13,21,7,data/INSECT12C/reserve

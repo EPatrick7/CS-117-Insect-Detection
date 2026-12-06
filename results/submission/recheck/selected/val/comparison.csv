@@ -1,0 +1,9 @@
+model,epoch,split,images,tp,fp,fn,recall,precision,mAP50,confidence,match_iou,nms_iou,image_size,device,checkpoint
+Stock,0,val,150,0,0,219,0.0,,0.0,0.25,0.5,0.45,640,0,models/yolov8s-worldv2.pt
+Check-in,3,val,150,153,38,66,0.6986301369863014,0.8010471204188482,0.6703517079603791,0.25,0.5,0.45,640,0,models/trained/checkin_epoch_3.pt
+No augmentation,5,val,150,163,66,56,0.7442922374429224,0.7117903930131004,0.7068620844710263,0.25,0.5,0.45,640,0,models/trained/augmentations/no-augmentation-6496ac4178cf/best_val_recall.pt
+Mosaic only,24,val,150,178,60,41,0.8127853881278538,0.7478991596638656,0.7835120671429355,0.25,0.5,0.45,640,0,models/trained/augmentations/mosaic-only-33682c5f4359/best_val_recall.pt
+Shifts and zoom only,41,val,150,189,38,30,0.863013698630137,0.8325991189427313,0.8418564837796452,0.25,0.5,0.45,640,0,models/trained/augmentations/shifts-and-zoom-only-b97942399438/best_val_recall.pt
+HSV only,7,val,150,158,50,61,0.7214611872146118,0.7596153846153846,0.6881753992633594,0.25,0.5,0.45,640,0,models/trained/augmentations/hsv-only-854a27e193bc-2/best_val_recall.pt
+Horizontal flip only,22,val,150,174,39,45,0.7945205479452054,0.8169014084507042,0.7713017177217255,0.25,0.5,0.45,640,0,models/trained/augmentations/horizontal-flip-only-129ec945a67b/best_val_recall.pt
+All augmentation,59,val,150,198,43,21,0.9041095890410958,0.8215767634854771,0.8805585512303629,0.25,0.5,0.45,640,0,models/trained/insect_detector.pt
