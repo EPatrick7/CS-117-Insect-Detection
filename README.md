@@ -7,7 +7,7 @@ Eric Patrick, Joshua Nunez, William Park, and Xavier Chung
 ## Summary
 
 We tested whether training improves insect detection on soybean plants.
-We trained YOLO-World on INSECT12C and compared five separate augmentations with their combination.
+We trained YOLO-World on INSECT12C and compared individual augmentation settings with their combination.
 The selected combined model found **183 of 208 test insects (88.0% recall)**; the stock model found none.
 
 ## Code map
@@ -26,7 +26,7 @@ Run commands from the repository root. Team code is in `src/`. Copied starter co
 | [src/notebooks/02_stock_insect_baseline_wills_test.ipynb](src/notebooks/02_stock_insect_baseline_wills_test.ipynb) | Repeat the prompt comparison on the test split. |
 | [src/notebooks/03_deeper_insect_training.ipynb](src/notebooks/03_deeper_insect_training.ipynb) | Compare saved models, training histories, and augmentation experiments. |
 | [src/notebooks/03_failure_analysis.ipynb](src/notebooks/03_failure_analysis.ipynb) | Inspect missed insects and false alarms. |
-| [src/notebooks/04_all_augmentation_grid_search.ipynb](src/notebooks/04_all_augmentation_grid_search.ipynb) | Compare nine weight-decay and momentum settings. |
+| [src/notebooks/04_all_augmentation_grid_search.ipynb](src/notebooks/04_all_augmentation_grid_search.ipynb) | Compare learning rate, weight decay, and momentum across 18 combinations. |
 | [src/notebook_helpers/](src/notebook_helpers/) | Share training, evaluation, plotting, and checkpoint export functions. |
 | [src/baseline.py](src/baseline.py) | Run the original stock baseline. |
 | [src/finetune.py](src/finetune.py) | Run the original training command. |
@@ -45,30 +45,28 @@ Run commands from the repository root. Team code is in `src/`. Copied starter co
 | [Ultralytics YOLO-World](https://github.com/ultralytics/ultralytics) | Supplies the model, trainer, validator, and augmentations. We install version 8.4.192. Our code configures and extends this library. |
 | [Replicate starter, commit 0a50b5d](https://github.com/ultralytics/replicate/tree/0a50b5d7a86c907107461b554728e676086c2e62/yolov8s-worldv2) | Supplied `predict.py`, `download.py`, and `cog.yaml`. These unchanged files are in [third_party/ultralytics_replicate/](third_party/ultralytics_replicate/). |
 | [YOLOv8s-WorldV2 weights](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8s-worldv2.pt) | Supplies the starting weights in `models/yolov8s-worldv2.pt`. Each training experiment starts from these weights. |
-| [YOLO-World paper](https://arxiv.org/abs/2401.17270) | Describes the detector. We did not design its architecture. |
+| [YOLO-World paper](https://arxiv.org/abs/2401.17270) | Describes the detector architecture used in our experiments. |
 | [Ultralytics CLIP fork, commit 7ffa84b](https://github.com/ultralytics/CLIP/tree/7ffa84b3bfa40c42ecc1c77147a855e69cb2dd40) | Encodes the text prompt. The dependency is pinned to this commit. |
 | [INSECT12C, revision ffa37d7](https://github.com/EvertonTetila/INSECT12C-Dataset/tree/ffa37d73b7a0bece6385236b336ab4c36497bc27) | Supplies the photos and original labels. We grouped photos, changed the splits, and corrected labels. [Changes](data/INSECT12C/README.md) |
 | [INSECT12C paper](https://doi.org/10.1016/j.atech.2024.100405) | Describes the dataset: Tetila and colleagues, *YOLO performance analysis for real-time detection of soybean pests*, 2024. |
 | [Ultralytics sample images](https://github.com/ultralytics/assets/tree/main/im) | Supplies the bus and soccer images used in the initial notebook. |
 
-We copied the Replicate starter into a new repository. This repository does not contain the upstream Git history.
-Installed libraries stay in the Python environment. [Third-party notes](third_party/README.md) identify the copied files and their license notices.
+The project started from the Replicate example linked above. [Third-party notes](third_party/README.md) list the copied files and their license notices.
+Installed libraries are listed in [requirements.txt](requirements.txt).
 The [Ultralytics license](https://www.ultralytics.com/license) covers its code and weights.
 The dataset authors provide their data for academic research. See their [download page](https://evertontetila.ws.ufgd.edu.br/Datasets/) for terms and contact details.
 
 ### AI assistance
 
-ChatGPT substantially generated Eric's notebook code, with human edits as needed.
-This applies to `01_yolo_world_v2.ipynb`, `02_stock_insect_baseline.ipynb`, `03_deeper_insect_training.ipynb`, and `04_all_augmentation_grid_search.ipynb` in `src/notebooks/`.
+We used ChatGPT, Claude, Grok, and Codex to generate and revise code and explain concepts, with human edits as needed.
+The team selected and ran the experiments and reviewed the results.
 
-Codex adapted `02_stock_insect_baseline_wills_test.ipynb` from William's notebook.
-Codex also generated or substantially revised `src/notebook_helpers/*.py`, `src/quick_run.py`, `src/train_experiment.py`, and `src/reproduce.py`.
-Codex moved the files, updated notebook paths, and revised these documents.
-Claude substantially generated Joshua's `src/finetune.py`, `src/predict.py`, and `src/error_analysis.py`.
-Joshua made human edits to these scripts.
-William used Grok for his code in `src/notebooks/02_stock_insect_baseline_wills_ver.ipynb`, `src/cross_burst_similarity.py`, and `src/gridsearch_will.py`.
-Earlier assistance also included explanations from ChatGPT and Claude.
-The team supplied the project decisions, ran the experiments, and reviewed the results.
+The tools were used in these files:
+
+- **ChatGPT:** `01_yolo_world_v2.ipynb`, `02_stock_insect_baseline.ipynb`, `03_deeper_insect_training.ipynb`, and `04_all_augmentation_grid_search.ipynb` in `src/notebooks/`.
+- **Claude:** `src/finetune.py`, `src/predict.py`, and `src/error_analysis.py`.
+- **Grok:** `src/notebooks/02_stock_insect_baseline_wills_ver.ipynb`, `src/cross_burst_similarity.py`, and `src/gridsearch_will.py`.
+- **Codex:** `src/notebook_helpers/*.py`, `src/quick_run.py`, `src/train_experiment.py`, `src/reproduce.py`, and the adaptation of `src/notebooks/02_stock_insect_baseline_wills_test.ipynb`. Also used for folder organization, path updates, and documentation.
 
 ## Setup and experiments
 
@@ -152,9 +150,9 @@ It also uses batch size **4**, image size **640**, and seed **0**.
 The augmentations are mosaic, shifts and zoom, HSV color changes, and horizontal flips.
 
 This short run demonstrates the training, validation, checkpoint selection, and export steps shared by the augmentation experiments and grid search.
-It does not reproduce the 100-epoch scores or replace the historical three-epoch check-in model.
+The results below identify the quick run, the original check-in model, and the full 100-epoch experiments separately.
 Read [summary.json](results/quick_run/epochs_3/summary.json) for its measured runtime and validation results.
-Our verification run took **300 seconds (about five minutes)** on an RTX 4070 Laptop GPU.
+The quick run took **300 seconds (about five minutes)** on an RTX 4070 Laptop GPU.
 It found **156 of 219 validation insects (71.23% recall)** and produced **33** false alarms.
 `--retrain` trains a new model in separate timestamped folders. Omit it to reuse matching completed runs.
 The summary retains each model's recorded execution time and reports the latest invocation time separately.
@@ -179,14 +177,15 @@ python -m src.train_experiment --experiment combined-all
 The check-in recipe uses three epochs. Each other recipe uses 100 epochs.
 For a short run of any individual recipe, add `--epochs 3`.
 Add `--dry-run` to inspect the settings. Add `--device cpu` to use a CPU.
-The historical recipes use saved label versions from before the corrections. The five separate augmentation recipes use the current labels.
+Each recipe uses the label version from its recorded experiment.
 See the [dataset notes](data/INSECT12C/README.md) and [recipe sources](src/configs/training/README.md).
 Training can produce different values on different hardware. Evaluate the supplied checkpoints to check the reported counts.
 The original 100-epoch runs each took about 98 minutes on the project laptop.
 
-For the nine-trial search, open [notebook 04](src/notebooks/04_all_augmentation_grid_search.ipynb).
-Its **Choose the settings** section defines all nine combinations.
-Set `run_new_training = True` to train missing combinations. Existing matching exports are reused.
+To repeat the grid search, open [notebook 04](src/notebooks/04_all_augmentation_grid_search.ipynb).
+Its **Choose the settings** section defines 18 combinations: learning rates 0.002 and 0.001, three weight-decay values, and three momentum values.
+Set `run_new_training = False` to display saved results. Set it to `True` to train models.
+The notebook reuses matching saved models.
 Use a new `experiment_name` to run the full grid again in separate output folders.
 To repeat only the winning recipe for 100 epochs, run `python -m src.quick_run --epochs 100`.
 
@@ -229,7 +228,7 @@ Precision is the fraction of predicted boxes that match insects. A false alarm i
 ### Presentation: selected checkpoints
 
 Each long run trained for **100 epochs**. We selected its checkpoint using validation recall, then precision, then the earlier epoch.
-We used the test split after selection. Our hoped-for **70% recall** was a target, not a measurement.
+We used the test split after selection. The project target was **70% recall**.
 
 | Model | Selected epoch | Validation recall | Test found / 208 | Test recall | Test false alarms |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -256,14 +255,14 @@ This extra model is in the [full nine-model table](results/final_insect_training
 | Check-in stock baseline | **0/219**, or **0%** recall | 150 validation photos; confidence 0.25. |
 | Check-in trained model | **153 found, 66 missed, 38 false alarms**; **69.86% recall**, **80.1% precision**, **mAP50 0.67** | Three epochs; validation; confidence 0.25. |
 | Stock reference in the validation curve | **0.04% recall** | Mean of 13 validation prompts at confidence 0.25. The presentation's test bar is 0.0%. |
-| Historical low-confidence check-in claim | **1.37% recall** | The submission check found **3/219 = 1.37%** at confidence 0.01. An older saved `insect` sweep records **2/219 = 0.91%**. |
+| Stock baseline at low confidence | **3/219 = 1.37% recall** | Validation; confidence 0.01. [Run comparison](results/submission/measurement_notes.md) |
 | Epoch 100, mosaic off | Validation **175/219 = 79.9%**, **32** false alarms; test **168/208 = 80.8%**, **20** false alarms | Final-epoch checkpoint, separate from the selected-epoch table. |
 | Epoch 100, mosaic on | Validation **190/219 = 86.8%**, **46** false alarms; test **182/208 = 87.5%**, **26** false alarms | Mosaic added **14** test finds and **6** false alarms at the same training budget. |
 | Later grid-search winner | Validation **201/219 = 91.78%**, **47** false alarms, **81.05% precision**, epoch **78** | AdamW; learning rate 0.002; weight decay 0.001; momentum 0.9. Selected from nine 100-epoch runs. |
-| Failure-notebook comparison | **49** newly found insects; **4** newly missed insects | Separate box matcher on validation. It counts **154** and **199** finds; the main validator counts **153** and **198**. |
+| Failure-notebook comparison | **49** newly found insects; **4** newly missed insects | Validation; uses the failure notebook's box matcher. [Counting methods](results/submission/measurement_notes.md) |
 
-The grid search is a later experiment. It does not change the detector reported in the presentation.
-[Measurement notes](results/submission/measurement_notes.md) distinguish the procedures and counting methods.
+The presentation reports the epoch-59 combined model. The later grid search reports its selected model separately.
+[Measurement notes](results/submission/measurement_notes.md) describe the procedures, run comparisons, and counting methods.
 
 ### Results linked to code
 
@@ -282,7 +281,7 @@ Run these commands from the repository root. Table generation reads saved measur
 | Three-epoch quick run | `python -m src.quick_run --retrain` | [summary.json](results/quick_run/epochs_3/summary.json); [history](results/quick_run/epochs_3/training_history.csv) |
 | Presentation failure examples | Failure notebook: **Light Mistaken**, **Camouflaged**, **Leaf Damage and Discoloration**. `python -m src.reproduce figures` exports the recorded images. | [Caterpillar](results/submission/figures/img1674_best.jpg); [bright hole](results/submission/figures/img703_best.jpg); [leaf damage](results/submission/figures/img1208_best.jpg) |
 | 49 newly found and 4 newly missed insects | Failure notebook: **Best Model Vs. 3 Epoch** | [Notebook outputs](src/notebooks/03_failure_analysis.ipynb) |
-| All listed numeric claims | `python -m src.reproduce tables` | [reported_claims.csv](results/submission/reported_claims.csv) |
+| All reported measurements and targets | `python -m src.reproduce tables` | [reported_claims.csv](results/submission/reported_claims.csv) |
 
 ### Failure cases and limits
 
@@ -293,5 +292,5 @@ Green boxes show human labels. Red boxes show predictions.
 | --- | --- | --- |
 | ![Missed caterpillar](results/submission/figures/img1674_best.jpg) | ![Bright hole](results/submission/figures/img703_best.jpg) | ![Leaf damage](results/submission/figures/img1208_best.jpg) |
 
-Every validation and test photo contains a labeled insect. We measured false boxes on these photos, but not alerts on pest-free plants.
-The experiments use one dataset and one training seed. A useful next test would include pest-free photos of damaged leaves.
+The evaluation covers photos that contain insects from one dataset, with one training seed.
+False alarms are unmatched boxes on these photos. Testing on pest-free plants and additional seeds is future work.

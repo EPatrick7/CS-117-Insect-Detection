@@ -17,20 +17,20 @@ These counts describe the current labels. We assigned whole capture groups to sp
 
 ## Label corrections
 
-Each photo has a YOLO text file and an XML file with its labeled boxes. William compared the two formats and corrected four training photos. [Correction commit](https://github.com/EPatrick7/CS-117-Insect-Detection/commit/4630e48)
+Each photo has a YOLO text file and an XML file with its labeled boxes. William compared the two formats and updated annotations for four training photos. [Annotation updates](https://github.com/EPatrick7/CS-117-Insect-Detection/commit/4630e48)
 
-- `img182`: The YOLO label was missing an insect. We copied its box from the XML.
-- `img528`: The XML was missing a second insect. We copied its box from the YOLO label.
-- `img631`: A box had zero width. We removed it.
-- `img824`: The two files gave different coordinates for one box. We changed the YOLO label to match the XML.
+- `img182`: Added an insect box to the YOLO label from the XML.
+- `img528`: Added a second insect box to the XML from the YOLO label.
+- `img631`: Removed a box with zero width.
+- `img824`: Updated one YOLO box to use the XML coordinates.
 
-We also converted the existing XML for `img1146` into its missing YOLO label during the [split revision](https://github.com/EPatrick7/CS-117-Insect-Detection/commit/95b40e7).
+We also added the YOLO label for `img1146` from its existing XML during the [split revision](https://github.com/EPatrick7/CS-117-Insect-Detection/commit/95b40e7).
 
-The original mosaic-on and mosaic-off 100-epoch runs started before the four corrections above. Their saved checkpoints and results preserve that history. Training again with the current labels can produce different scores. The later augmentation experiments and grid search use the corrected labels. The validation and test labels did not change in the four-photo correction.
+The three-epoch check-in and the original mosaic-on and mosaic-off 100-epoch runs used the labels before these updates. The later augmentation experiments and grid search use the updated labels. Training with a different label version can change the scores. Validation and test labels did not change in this update.
 
-The [historical label files](../historical_labels/README.md) preserve the three YOLO text files that changed.
-The `src.train_experiment` command uses those versions for the check-in and the two original combined runs.
-It creates separate copies for training and keeps the current dataset unchanged.
+The [historical label files](../historical_labels/README.md) contain the three earlier YOLO text files.
+The `src.train_experiment` command uses these versions for the check-in and the two original combined runs.
+It creates a separate training dataset for these experiments.
 
 ## How we grouped the photos
 

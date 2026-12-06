@@ -1,20 +1,18 @@
 # Published training configurations
 
-The eight YAML files retain the requested arguments from the completed runs.
-Only machine-specific model, data, project, and output paths were rewritten as
-repository-relative paths. `provenance.json` records the source arguments and
-published checkpoint hashes, label revision, and image-pipeline version.
+The eight YAML files contain the settings for the check-in, the two original
+combined runs, and the five isolated augmentation runs. Model, data, project,
+and output paths are relative to the repository root. The [source record](provenance.json)
+lists the source arguments, checkpoint hashes, label version, and image-processing version.
 
-The original three runs were identified by matching their checkpoint bytes to
-the published weights. The five isolated augmentation configurations come from
-their exported run folders. No local `runs/` files are needed to use these copies.
+These files include the settings needed to reproduce the experiments from a
+fresh checkout. The five isolated augmentation configurations also remain in
+their exported model folders.
 
-Ultralytics' `optimizer: auto` selected AdamW for these runs. Its saved checkpoint
-arguments can contain the resolved learning rate and warmup values; these YAML
-files preserve the originally requested settings so version 8.4.192 makes the
-same automatic choice at the published epoch budget.
+Ultralytics 8.4.192 selected AdamW with `optimizer: auto` at the published epoch
+budgets. The YAML files store the requested settings. Saved checkpoints can
+record the learning rate and warmup values selected by the optimizer.
 
-`src/train_experiment.py` uses these configurations, the shared training/scoring
-helpers, and separate reproduction folders. An explicit epoch or device override
-is recorded in the reproduction plan. New checkpoints never replace the
-published models.
+The [training command](../../train_experiment.py) uses these configurations and
+the shared training and scoring helpers. It saves new runs in separate
+reproduction folders and records any epoch or device overrides in the reproduction plan.
