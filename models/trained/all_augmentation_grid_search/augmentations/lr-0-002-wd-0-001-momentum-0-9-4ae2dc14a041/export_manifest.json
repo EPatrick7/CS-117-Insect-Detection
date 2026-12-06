@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "label": "lr=0.002, wd=0.001, momentum=0.9",
+  "run_name": "lr-0-002-wd-0-001-momentum-0-9-4ae2dc14a041",
+  "signature": [
+    {
+      "epochs": 100,
+      "batch": 4,
+      "imgsz": 640,
+      "seed": 0,
+      "data": "sha256:0af216f4caf84b3c6c948b2c4b9badec966b9d34fee6f61e67376923d1f3877e",
+      "model": "sha256:9b2c17ab6124a913e9b3a5c170617920d91b0f01111a8479da69f00e2cf27792",
+      "single_cls": true,
+      "patience": 0,
+      "val": true,
+      "save": true,
+      "workers": 0,
+      "mosaic": 1.0,
+      "close_mosaic": 0,
+      "degrees": 0.0,
+      "translate": 0.1,
+      "scale": 0.5,
+      "shear": 0.0,
+      "perspective": 0.0,
+      "flipud": 0.0,
+      "fliplr": 0.5,
+      "hsv_h": 0.015,
+      "hsv_s": 0.7,
+      "hsv_v": 0.4,
+      "bgr": 0.0,
+      "mixup": 0.0,
+      "cutmix": 0.0,
+      "multi_scale": 0.0,
+      "copy_paste": 0.0,
+      "augmentations": [],
+      "optimizer": "AdamW",
+      "warmup_epochs": 3.0,
+      "warmup_bias_lr": 0.0,
+      "lrf": 0.01,
+      "cos_lr": false,
+      "device": "0",
+      "lr0": 0.002,
+      "weight_decay": 0.001,
+      "momentum": 0.9
+    },
+    {
+      "confidence": 0.25,
+      "nms_iou": 0.45,
+      "image_size": 640
+    },
+    {
+      "model": "9b2c17ab6124a913e9b3a5c170617920d91b0f01111a8479da69f00e2cf27792",
+      "data": "0af216f4caf84b3c6c948b2c4b9badec966b9d34fee6f61e67376923d1f3877e",
+      "train": "22548711e96548f5bf4ded9e28119c4b5fda2873437f50196be077e16624b6e6",
+      "val": "417457d30d36500233434ee2d5003e4c7b34e2e24c5d306d6da80dfc6daf60c9"
+    },
+    "8.4.192"
+  ],
+  "files": {
+    "best_val_recall.pt": "012c21450b39789555dd0686e2ba0b44ae36ea71868950495dcdbc5b1d47d8d2",
+    "epoch_100.pt": "37be11915dd5cc24db8e1eeb838777f6dce17a54b2ab3628a0c8e5667881e67e",
+    "epoch_curves.csv": "d82b20abf038c9e4241c5e9b877db34101c0813c2cf6fb6180f5b117c96591dd",
+    "results.csv": "bd6982d25c1eb64a31a0ca3d034757c340f06ed96a11dc0d49ad0f5520e0a721",
+    "args.yaml": "bbe2d912a17d4b9de5ce1f040899f034c2b64c2497da4604df529bddeb6106f2",
+    "run_summary.json": "06e397ce9380d616c68e19dff7965baf89b146ebc1e248edc445ab1fb76b3bd8"
+  }
+}

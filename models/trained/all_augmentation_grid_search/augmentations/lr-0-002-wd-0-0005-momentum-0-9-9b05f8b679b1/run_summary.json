@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "max_epochs": 100,
+  "epochs_completed": 100,
+  "best_epoch": 43,
+  "best_recall": 0.8995433789954338,
+  "best_precision": 0.7490494296577946,
+  "recall_patience": 0,
+  "stop_reason": "epoch_limit",
+  "selection_metric": "validation recall, then precision, then earlier epoch",
+  "history": "epoch_curves.csv",
+  "checkpoint": "best_val_recall.pt",
+  "checkpoint_sha256": "4826144923be153839717ac649f0192459dd5f27a920cd1086c1548269b4fe8b",
+  "final_checkpoint": "epoch_100.pt",
+  "final_checkpoint_sha256": "b73705f9e520b5d98a27758a10b2917ec8d6c192c35a98c9a40cccb13904252a",
+  "last_checkpoint": "epoch_100.pt"
+}
