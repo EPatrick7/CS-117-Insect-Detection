@@ -1,7 +1,7 @@
 {
   "complete": true,
-  "completed_trials": 9,
-  "planned_trials": 9,
+  "completed_trials": 18,
+  "planned_trials": 18,
   "selection": "validation recall, then precision, then earlier epoch",
   "winner": {
     "trial": "lr=0.002, wd=0.001, momentum=0.9",
@@ -59,11 +59,11 @@
     "confidence": 0.25,
     "nms_iou": 0.45,
     "min_confidence_for_curves": 0.001,
-    "stock_weights": "C:\\Users\\thepi\\Documents\\GitHub\\CS-117-Insect-Detection\\models\\yolov8s-worldv2.pt",
-    "photos": "data\\INSECT12C",
-    "trained": "C:\\Users\\thepi\\Documents\\GitHub\\CS-117-Insect-Detection\\models\\trained\\all_augmentation_grid_search",
-    "results": "C:\\Users\\thepi\\Documents\\GitHub\\CS-117-Insect-Detection\\results\\all_augmentation_grid_search",
-    "dataset": "C:\\Users\\thepi\\Documents\\GitHub\\CS-117-Insect-Detection\\insect12c.yaml",
-    "runs": "C:\\Users\\thepi\\Documents\\GitHub\\CS-117-Insect-Detection\\runs\\all_augmentation_grid_search"
+    "stock_weights": "c:\\Users\\thepi\\Documents\\GitHub\\CS-117-Insect-Detection\\models\\yolov8s-worldv2.pt",
+    "photos": "C:\\Users\\thepi\\Documents\\GitHub\\CS-117-Insect-Detection\\data\\INSECT12C",
+    "trained": "c:\\Users\\thepi\\Documents\\GitHub\\CS-117-Insect-Detection\\models\\trained\\all_augmentation_grid_search",
+    "results": "c:\\Users\\thepi\\Documents\\GitHub\\CS-117-Insect-Detection\\results\\all_augmentation_grid_search",
+    "dataset": "c:\\Users\\thepi\\Documents\\GitHub\\CS-117-Insect-Detection\\insect12c.yaml",
+    "runs": "c:\\Users\\thepi\\Documents\\GitHub\\CS-117-Insect-Detection\\runs\\all_augmentation_grid_search"
   }
 }

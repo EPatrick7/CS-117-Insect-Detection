@@ -60,6 +60,23 @@ def _member(folder, name):
     return path
 
 
+def valid_epoch_measurements(rows):
+    """Allow earlier NaN validation loss as a curve gap, but require valid final loss and scores."""
+    metrics = ("tp", "fp", "fn", "recall", "precision", "mAP50")
+    try:
+        for row in rows:
+            if not all(math.isfinite(float(row[f"{split}_{key}"]))
+                       for split in ("train", "val") for key in metrics):
+                return False
+            if not math.isfinite(float(row["train_box_loss"])):
+                return False
+            if math.isinf(float(row["val_box_loss"])):
+                return False
+        return bool(rows) and math.isfinite(float(rows[-1]["val_box_loss"]))
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def _validate_history(folder, summary):
     with _member(folder, summary["history"]).open(newline="", encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
@@ -68,9 +85,7 @@ def _validate_history(folder, summary):
         raise ValueError(f"Incomplete epoch history in {folder}.")
     if not 1 <= count <= summary["max_epochs"] or (not summary["recall_patience"] and count != summary["max_epochs"]):
         raise ValueError(f"Incomplete training run in {folder}.")
-    metrics = ("tp", "fp", "fn", "recall", "precision", "mAP50", "box_loss")
-    if not all(math.isfinite(float(row[f"{split}_{key}"]))
-               for row in rows for split in ("train", "val") for key in metrics):
+    if not valid_epoch_measurements(rows):
         raise ValueError(f"Invalid epoch measurements in {folder}.")
     best = max(rows, key=lambda row: (float(row["val_recall"]), float(row["val_precision"]), -int(row["epoch"])))
     if (int(best["epoch"]) != summary["best_epoch"]

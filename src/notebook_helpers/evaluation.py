@@ -235,8 +235,8 @@ def _measure_test_rows(selected, rows, partial, settings):
         _write_csv(pl.DataFrame([r for r in rows if "recall" in r]), partial)
 
 
-def save_test_counts(comparison_runs, folder, settings, *, selected_epochs=None):
-    """Score supplied checkpoints, optionally recording validation-selected and stopped epochs."""
+def save_test_counts(comparison_runs, folder, settings, *, selected_epochs=None, include_checkin=True):
+    """Score supplied checkpoints, with an optional check-in reference and selected-epoch metadata."""
     folder.mkdir(parents=True, exist_ok=True)
     output = folder / "test_counts.csv"
     partial = folder / "test_counts.partial.csv"
@@ -246,7 +246,7 @@ def save_test_counts(comparison_runs, folder, settings, *, selected_epochs=None)
         image_size=settings.image_size, batch=EVALUATION_BATCH, single_cls=True, augment=False,
         ultralytics_version=version("ultralytics"), test_sha256=split_sha256(settings.dataset, "test"),
     )
-    models = [("Check-in", 3, 3, settings.trained / "checkin_epoch_3.pt")]
+    models = [("Check-in", 3, 3, settings.trained / "checkin_epoch_3.pt")] if include_checkin else []
     for label, history, weights in comparison_runs:
         if history is None:
             if Path(weights).name not in {

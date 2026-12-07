@@ -19,6 +19,7 @@ from ultralytics.data.augment import Compose, Format, LetterBox, RandomFlip, Ran
 from ultralytics.models.yolo.world import WorldTrainer
 
 from .evaluation import count_insects, evaluate
+from .exports import valid_epoch_measurements
 from .runs import file_sha256, run_recipes, save_checkpoint
 from .settings import PUBLISHED_CONTROL_EPOCHS
 
@@ -128,17 +129,14 @@ def record_epoch(trainer, settings, *, recall_patience=0):
 
 def read_history(csv_path, settings, *, expected_epochs=None):
     """Make sure a reopened run used the same scoring settings as the notebook."""
-    history = pl.read_csv(csv_path)
+    history = pl.read_csv(csv_path, schema_overrides={"train_box_loss": pl.Float64, "val_box_loss": pl.Float64})
     saved_settings = history.select("confidence", "nms_iou", "image_size").unique().rows()
     if saved_settings != [(settings.confidence, settings.nms_iou, settings.image_size)]:
         raise ValueError(f"Scoring settings differ in {csv_path}.")
     if expected_epochs is not None:
-        metrics = ("tp", "fp", "fn", "recall", "precision", "mAP50", "box_loss")
-        columns = [f"{split}_{metric}" for split in ("train", "val") for metric in metrics]
         if history["epoch"].to_list() != list(range(1, expected_epochs + 1)):
             raise ValueError(f"Expected epochs 1 through {expected_epochs} in {csv_path}.")
-        values = history.select(pl.col(columns).cast(pl.Float64, strict=False)).to_numpy()
-        if not np.isfinite(values).all():
+        if not valid_epoch_measurements(history.to_dicts()):
             raise ValueError(f"Missing or invalid epoch measurements in {csv_path}.")
     return history
 

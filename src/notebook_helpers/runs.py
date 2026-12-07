@@ -23,7 +23,7 @@ from ultralytics.data.base import BaseDataset
 from ultralytics.data.utils import check_det_dataset, img2label_paths
 from ultralytics.utils.torch_utils import strip_optimizer
 
-from .exports import export_completed_run, load_exported_runs, portable_signature
+from .exports import export_completed_run, load_exported_runs, portable_signature, valid_epoch_measurements
 
 
 def file_sha256(path):
@@ -99,11 +99,10 @@ def completed_run(folder, expected, scoring, *, recall_patience=0):
             return False
         if [int(row["epoch"]) for row in rows] != list(range(1, actual + 1)):
             return False
-        metrics = ("box_loss", "tp", "fp", "fn", "recall", "precision", "mAP50")
+        if not valid_epoch_measurements(rows):
+            return False
         for row in rows:
             if any(float(row[key]) != value for key, value in scoring.items()):
-                return False
-            if not all(math.isfinite(float(row[f"{split}_{m}"])) for split in ("train", "val") for m in metrics):
                 return False
         weights = folder / "weights"
         final = weights / f"epoch_{actual}.pt"
