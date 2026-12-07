@@ -27,10 +27,12 @@ See the [README](README.md#ai-assistance) for AI tool and file credits.
 - Selected and exported the epoch-59 mosaic model using validation recall. [Model settings](models/trained/model_info.json)
 - Added pictures showing William's label updates for four training photos. [Label comparisons](results/label_comparison_4630e48a/)
 - Ran five more 100-epoch experiments: no augmentation, mosaic only, shifts and zoom only, HSV only, and horizontal flips only. Saved their checkpoints, histories, and comparisons. [Exported models](models/trained/augmentations/)
-- Added and ran the notebook grid search with nine optimizer settings. Saved its ranking and the model selected by validation recall. [Notebook](src/notebooks/04_all_augmentation_grid_search.ipynb) · [Results](results/all_augmentation_grid_search/leaderboard.csv)
+- Added and ran the notebook grid search, first with nine optimizer settings and then extended to 18. Saved its ranking and the model selected by validation recall. [Notebook](src/notebooks/04_all_augmentation_grid_search.ipynb) · [Results](results/all_augmentation_grid_search/leaderboard.csv)
+- Scored each grid run's validation-selected checkpoint on the test split. This produced the video's 188/208 (90.4%) result. [Test counts](results/all_augmentation_grid_search/test/test_counts.csv)
 - Adapted William's prompt workflow into a separate test notebook. [Test prompt notebook](src/notebooks/02_stock_insect_baseline_wills_test.ipynb)
 - Organized the submission files, added the quick training command, and revised the run instructions and source credits. [Quick training command](src/quick_run.py) · [Run instructions](README.md)
 - Presentation: slide 1, Question; slides 4-5, The Result.
+- Highlight video: wrote and recorded the voiceover and made manual edits. ChatGPT did most of the editing (see the [README](README.md#ai-assistance)).
 
 ## William Park
 
@@ -48,6 +50,6 @@ See the [README](README.md#ai-assistance) for AI tool and file credits.
 - Wrote the original baseline script for the stock detector with the prompt `insect`. [Baseline script](src/baseline.py)
 - Built the failure-analysis notebook with Joshua's box-matching tool. Compared the three-epoch model and Eric's epoch-59 model on the same 150 validation photos. [Failure analysis](src/notebooks/03_failure_analysis.ipynb)
 - Showed that both models missed a camouflaged caterpillar and mistook leaf holes or damage for insects.
-- Counted which insects changed between models. The epoch-59 model found 49 insects that the three-epoch model missed. It missed four insects that the three-epoch model found.
+- Compared which insects changed between models. The saved comparison records 48 insects found by the epoch-59 model that the three-epoch model missed, and three insects missed by the epoch-59 model that the three-epoch model found. [Comparison data](results/failure_analysis/comparison.json)
 - Added captions and side-by-side photos of improvements, including a bug in shadow and a beetle at a leaf edge.
 - Presentation: slide 6, Where It Fails.

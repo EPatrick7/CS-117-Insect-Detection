@@ -8,7 +8,7 @@ Eric Patrick, Joshua Nunez, William Park, and Xavier Chung
 
 We tested whether training improves insect detection on soybean plants.
 We trained YOLO-World on INSECT12C and compared individual augmentation settings with their combination.
-The selected combined model found **183 of 208 test insects (88.0% recall)**; the stock model found none.
+The original combined model found **183 of 208 test insects (88.0% recall)**, and a later 18-run grid search reached **188 of 208 (90.4% best observed test recall)**; the stock model found none. [Selection details](#highlight-video-results)
 
 ## Code map
 
@@ -16,18 +16,18 @@ Run commands from the repository root. Team code is in `src/`. Copied starter co
 
 | Path | Purpose |
 | --- | --- |
-| [src/reproduce.py](src/reproduce.py) | Build the reported tables and figures. Evaluate the saved checkpoints. |
-| [src/quick_run.py](src/quick_run.py) | Train for three epochs with all augmentations and the best saved hyperparameters. |
-| [src/train_experiment.py](src/train_experiment.py) | Repeat an individual training experiment with its recorded settings. |
-| [src/configs/training/](src/configs/training/) | Record the settings and sources for the eight training recipes. |
+| [src/notebooks/03_deeper_insect_training.ipynb](src/notebooks/03_deeper_insect_training.ipynb) | Start here: compare saved models, training histories, and augmentation experiments. |
+| [src/notebooks/04_all_augmentation_grid_search.ipynb](src/notebooks/04_all_augmentation_grid_search.ipynb) | Follow the later 18-run optimizer search and its validation and test results. |
+| [src/notebooks/03_failure_analysis.ipynb](src/notebooks/03_failure_analysis.ipynb) | Inspect missed insects and false alarms. |
 | [src/notebooks/01_yolo_world_v2.ipynb](src/notebooks/01_yolo_world_v2.ipynb) | Try the stock detector on ten setup photos. |
 | [src/notebooks/02_stock_insect_baseline.ipynb](src/notebooks/02_stock_insect_baseline.ipynb) | Measure the stock baseline and run the original training workflow. |
 | [src/notebooks/02_stock_insect_baseline_wills_ver.ipynb](src/notebooks/02_stock_insect_baseline_wills_ver.ipynb) | Compare validation prompts and inspect confusion matrices. |
 | [src/notebooks/02_stock_insect_baseline_wills_test.ipynb](src/notebooks/02_stock_insect_baseline_wills_test.ipynb) | Repeat the prompt comparison on the test split. |
-| [src/notebooks/03_deeper_insect_training.ipynb](src/notebooks/03_deeper_insect_training.ipynb) | Compare saved models, training histories, and augmentation experiments. |
-| [src/notebooks/03_failure_analysis.ipynb](src/notebooks/03_failure_analysis.ipynb) | Inspect missed insects and false alarms. |
-| [src/notebooks/04_all_augmentation_grid_search.ipynb](src/notebooks/04_all_augmentation_grid_search.ipynb) | Compare learning rate, weight decay, and momentum across 18 combinations. |
 | [src/notebook_helpers/](src/notebook_helpers/) | Share training, evaluation, plotting, and checkpoint export functions. |
+| [src/reproduce.py](src/reproduce.py) | Build the reported tables and figures. Evaluate the saved checkpoints. |
+| [src/quick_run.py](src/quick_run.py) | Train a short or full run of the validation-winning or 90.4% test-recall recipe. |
+| [src/train_experiment.py](src/train_experiment.py) | Repeat an individual training experiment with its recorded settings and label version. |
+| [src/configs/training/](src/configs/training/) | Record the settings and sources for the eight training recipes. |
 | [src/baseline.py](src/baseline.py) | Run the original stock baseline. |
 | [src/finetune.py](src/finetune.py) | Run the original training command. |
 | [src/predict.py](src/predict.py) | Save predicted boxes for a folder of photos. |
@@ -64,147 +64,66 @@ The team selected and ran the experiments and reviewed the results.
 The tools were used in these files:
 
 - **ChatGPT:** `01_yolo_world_v2.ipynb`, `02_stock_insect_baseline.ipynb`, `03_deeper_insect_training.ipynb`, and `04_all_augmentation_grid_search.ipynb` in `src/notebooks/`.
-- **Claude:** `src/finetune.py`, `src/predict.py`, and `src/error_analysis.py`.
+- **Claude:** `src/finetune.py`, `src/predict.py`, and `src/error_analysis.py`. Also added the grid-search test claims to `src/reproduce.py` and the README's highlight-video section.
 - **Grok:** `src/notebooks/02_stock_insect_baseline_wills_ver.ipynb`, `src/cross_burst_similarity.py`, and `src/gridsearch_will.py`.
-- **Codex:** `src/notebook_helpers/*.py`, `src/quick_run.py`, `src/train_experiment.py`, `src/reproduce.py`, and the adaptation of `src/notebooks/02_stock_insect_baseline_wills_test.ipynb`. Also used for folder organization, path updates, and documentation.
+- **Codex:** `src/notebook_helpers/*.py`, `src/quick_run.py`, `src/train_experiment.py`, `src/reproduce.py`, and the adaptation of `src/notebooks/02_stock_insect_baseline_wills_test.ipynb`. Also used for result exports in `src/notebooks/03_failure_analysis.ipynb`, notebook 04's saved-results controls and portable paths, folder organization, and documentation.
+- **Highlight video:** ChatGPT edited the video in Shotcut, including the animations, charts, and on-screen graphics. Eric Patrick wrote and recorded the voiceover and made manual edits to the video. Background music: *Bugs VS Bunnies* menu theme by P1 Games (Apache 2.0).
 
 ## Setup and experiments
 
 ### Install
 
-Use **Python 3.12** and Git. Clone the same repository used for the check-in:
+Python 3.12. The dataset, checkpoints, and saved results are all in the repository, so there is nothing else to download.
 
 ```sh
 git clone https://github.com/EPatrick7/CS-117-Insect-Detection.git
 cd CS-117-Insect-Detection
-python -m venv .venv
-```
-
-Activate the environment in PowerShell:
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-On Linux, activate it with `source .venv/bin/activate`. In Colab, use the active Python environment.
-For an NVIDIA GPU on Windows or Linux, install the CUDA wheels first:
-
-```sh
-python -m pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu121
-```
-
-Install the pinned project dependencies:
-
-```sh
 python -m pip install -r requirements.txt
 ```
 
-The repository includes the dataset, saved checkpoints, and reported outputs. The tracked files total about 1.2 GB before new runs.
-The largest individual checkpoint is about 26 MB. No separate checkpoint or dataset download is required.
-CLIP can download its text encoder on first use. Keep an internet connection for that download.
+For an NVIDIA GPU, first run `python -m pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu121`. Everything also runs on a CPU, just more slowly.
 
-### Read the saved results
+### Run the notebooks
 
-These commands read the committed measurements. They do not train or run inference:
+Start `python -m jupyterlab` from the repository root and run each notebook top to bottom (**Run → Run All Cells**).
+By default they load the saved checkpoints and results, so nothing retrains. Each took under 30 seconds on an RTX 4070 Laptop GPU.
 
-```sh
-python -m src.reproduce tables
-python -m src.reproduce figures
-```
+| Notebook | Reproduces |
+| --- | --- |
+| [03_deeper_insect_training.ipynb](src/notebooks/03_deeper_insect_training.ipynb) | The presentation's models: stock baseline, augmentation experiments, learning curves, and the fixed-epoch comparison. |
+| [04_all_augmentation_grid_search.ipynb](src/notebooks/04_all_augmentation_grid_search.ipynb) | The 18-run grid search: its validation ranking and each run's test score, including the video's 90.4%. |
+| [03_failure_analysis.ipynb](src/notebooks/03_failure_analysis.ipynb) | The failure examples and the 48 newly found / 3 newly missed comparison. Reruns both models on the validation photos. |
+| [02_stock_insect_baseline_wills_test.ipynb](src/notebooks/02_stock_insect_baseline_wills_test.ipynb) | The 13 stock prompts on the test split. |
 
-The outputs go to [results/submission/](results/submission/).
-To open the notebooks, run `python -m jupyterlab`. Select the environment installed above.
-Notebooks 03 and 04 open saved results by default. Run their cells from top to bottom.
-Older exploratory notebooks can start training in their labeled training sections.
+To retrain in notebook 04, set `run_new_training = True` and use a new `experiment_name`; set `recompute_test_scores = True` to rerun test inference.
+Notebooks 01 and 02 are earlier exploratory work behind the check-in baseline.
 
-### Evaluate the saved models
+### Command-line alternatives
 
-Recompute the presentation's eight model scores:
-
-```sh
-python -m src.reproduce evaluate --group selected --split test
-python -m src.reproduce evaluate --group selected --split val
-```
-
-Recompute the original fixed-epoch comparison or the later grid search:
+`tables` and `figures` only read saved measurements. `evaluate` and `prompts` rerun the detector and write to `results/submission/recheck/`, leaving the originals unchanged. Each also accepts `--split val`.
 
 ```sh
-python -m src.reproduce evaluate --group historical --split test
-python -m src.reproduce evaluate --group historical --split val
-python -m src.reproduce evaluate --group grid --split val
+python -m src.reproduce tables                                    # every table in results/submission/
+python -m src.reproduce figures                                   # the README figures
+python -m src.reproduce evaluate --group selected --split test    # presentation models
+python -m src.reproduce evaluate --group historical --split test  # fixed-epoch comparison
+python -m src.reproduce evaluate --group grid --split test        # 18 grid-search models
+python -m src.reproduce prompts --split test                      # 13 stock prompts
 ```
 
-Each command uses a GPU when available. Add `--device cpu` to use a CPU.
-New scores go to `results/submission/recheck/<group>/<split>/comparison.csv`.
-The original measurements remain available for comparison.
+### Training
 
-### Run the quick training experiment
+A full 100-epoch run takes about 98 minutes on an RTX 4070 Laptop GPU, so `quick_run` trains a 3-epoch version (about 5 minutes; 156/219 = 71.2% validation recall, saved in [summary.json](results/quick_run/epochs_3/summary.json)).
 
 ```sh
-python -m src.quick_run --retrain
+python -m src.quick_run --retrain                          # 3 epochs, validation-winning grid recipe
+python -m src.quick_run --recipe test-best --retrain       # 3 epochs, the video's 90.4% recipe
+python -m src.train_experiment --experiment combined-all   # one presentation recipe, 100 epochs
 ```
 
-The quick run uses **three epochs, the full training split, all augmentations, and the best saved hyperparameters**.
-It uses AdamW, learning rate **0.002**, weight decay **0.001**, and momentum **0.9**.
-It also uses batch size **4**, image size **640**, and seed **0**.
-The augmentations are mosaic, shifts and zoom, HSV color changes, and horizontal flips.
-
-This short run demonstrates the training, validation, checkpoint selection, and export steps shared by the augmentation experiments and grid search.
-The results below identify the quick run, the original check-in model, and the full 100-epoch experiments separately.
-Read [summary.json](results/quick_run/epochs_3/summary.json) for its measured runtime and validation results.
-The quick run took **300 seconds (about five minutes)** on an RTX 4070 Laptop GPU.
-It found **156 of 219 validation insects (71.23% recall)** and produced **33** false alarms.
-`--retrain` trains a new model in separate timestamped folders. Omit it to reuse matching completed runs.
-The summary retains each model's recorded execution time and reports the latest invocation time separately.
-Use `--dry-run` to print the settings and output paths.
-Use `--device cpu` if no GPU is available. CPU training takes longer.
-
-### Repeat full training
-
-Each reported recipe has its own command. New outputs go to separate `reproduction` folders.
-
-```sh
-python -m src.train_experiment --experiment checkin
-python -m src.train_experiment --experiment no-augmentation
-python -m src.train_experiment --experiment mosaic-only
-python -m src.train_experiment --experiment shifts-zoom
-python -m src.train_experiment --experiment hsv
-python -m src.train_experiment --experiment horizontal-flip
-python -m src.train_experiment --experiment combined-no-mosaic
-python -m src.train_experiment --experiment combined-all
-```
-
-The check-in recipe uses three epochs. Each other recipe uses 100 epochs.
-For a short run of any individual recipe, add `--epochs 3`.
-Add `--dry-run` to inspect the settings. Add `--device cpu` to use a CPU.
-Each recipe uses the label version from its recorded experiment.
-See the [dataset notes](data/INSECT12C/README.md) and [recipe sources](src/configs/training/README.md).
-Training can produce different values on different hardware. Evaluate the supplied checkpoints to check the reported counts.
-The original 100-epoch runs each took about 98 minutes on the project laptop.
-
-To repeat the grid search, open [notebook 04](src/notebooks/04_all_augmentation_grid_search.ipynb).
-Its **Choose the settings** section defines 18 combinations: learning rates 0.002 and 0.001, three weight-decay values, and three momentum values.
-Set `run_new_training = False` to display saved results. Set it to `True` to train models.
-The notebook reuses matching saved models.
-Use a new `experiment_name` to run the full grid again in separate output folders.
-To repeat only the winning recipe for 100 epochs, run `python -m src.quick_run --epochs 100`.
-
-To repeat all 13 stock prompts at confidence 0.25 and 0.01, run:
-
-```sh
-python -m src.reproduce prompts --split val
-python -m src.reproduce prompts --split test
-```
-
-Add `--prompt insect` to check only that prompt. Add `--device cpu` to use a CPU.
-Outputs go to `results/submission/recheck/prompts/<split>/`. A full sweep writes `stock_prompt_sweep.csv`.
-Each prompt also has its own CSV, so a short check does not replace the full sweep.
-
-For the notebook comparison, open [02_stock_insect_baseline_wills_ver.ipynb](src/notebooks/02_stock_insect_baseline_wills_ver.ipynb) or [02_stock_insect_baseline_wills_test.ipynb](src/notebooks/02_stock_insect_baseline_wills_test.ipynb).
-Run the imports, **Settings**, **Dataset splits**, **Score**, and **Other prompts** sections in order.
-The validation notebook's **Other prompts** section displays saved scores. The test notebook's **Other prompts** section runs inference again.
-The validation notebook's later **Fine-tune** section starts a separate training experiment.
-For error overlays, run [the failure notebook](src/notebooks/03_failure_analysis.ipynb) from top to bottom.
+Add `--epochs 100` to `quick_run` for a full run, or `--epochs 3` to `train_experiment` for a short one.
+The other `train_experiment` recipes are `checkin`, `no-augmentation`, `mosaic-only`, `shifts-zoom`, `hsv`, `horizontal-flip`, and `combined-no-mosaic` ([sources](src/configs/training/README.md)).
+Retraining on other hardware gives slightly different numbers; evaluate the supplied checkpoints to check the reported counts.
 
 ## Results
 
@@ -225,10 +144,11 @@ A detection must match one labeled insect at **IoU 0.50 or higher**. Each box an
 IoU measures the overlap between two boxes. Recall is the fraction of labeled insects found.
 Precision is the fraction of predicted boxes that match insects. A false alarm is an unmatched prediction.
 
-### Presentation: selected checkpoints
+### Selected checkpoints and later tuning
 
-Each long run trained for **100 epochs**. We selected its checkpoint using validation recall, then precision, then the earlier epoch.
-We used the test split after selection. The project target was **70% recall**.
+The first eight rows are the presentation's models; the final row adds the later tuned model.
+Each long run trained for **100 epochs**, with its checkpoint selected using validation recall, then precision, then the earlier epoch.
+The tuned configuration had the highest observed test recall among the 18 grid runs. The project target was **70% recall**.
 
 | Model | Selected epoch | Validation recall | Test found / 208 | Test recall | Test false alarms |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -240,13 +160,15 @@ We used the test split after selection. The project target was **70% recall**.
 | HSV only | 7 | 72.1% | 154 | 74.0% | 74 |
 | Horizontal flip only | 22 | 79.5% | 162 | 77.9% | 47 |
 | All augmentations | 59 | 90.4% | 183 | 88.0% | 38 |
+| Tuned grid model | 78 | 90.0% | 188 | **90.4%** | 47 |
 
-The selected combined model missed **25** test insects and produced **38** false alarms.
+The original combined model missed **25** test insects and produced **38** false alarms.
 It found **198 of 219** validation insects. Its weights are in [models/trained/insect_detector.pt](models/trained/insect_detector.pt).
+The tuned grid model is explained under [Highlight video results](#highlight-video-results).
 The extra combined model without mosaic selected epoch **69**: **172/208 = 82.7%** on test and **84.5%** on validation.
-This extra model is in the [full nine-model table](results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv).
+This extra model is in the [original nine-model augmentation table](results/final_insect_training/patience_0_comparison/806002bb724e/all_model_performance.csv).
 
-![Test recall for the eight models shown in the presentation](results/submission/figures/presentation_test_recall.png)
+![Test recall for the eight presentation models and the later tuned grid model](results/submission/figures/presentation_test_recall.png)
 
 ### Other reported measurements
 
@@ -258,29 +180,47 @@ This extra model is in the [full nine-model table](results/final_insect_training
 | Stock baseline at low confidence | **3/219 = 1.37% recall** | Validation; confidence 0.01. [Run comparison](results/submission/measurement_notes.md) |
 | Epoch 100, mosaic off | Validation **175/219 = 79.9%**, **32** false alarms; test **168/208 = 80.8%**, **20** false alarms | Final-epoch checkpoint, separate from the selected-epoch table. |
 | Epoch 100, mosaic on | Validation **190/219 = 86.8%**, **46** false alarms; test **182/208 = 87.5%**, **26** false alarms | Mosaic added **14** test finds and **6** false alarms at the same training budget. |
-| Later grid-search winner | Validation **201/219 = 91.78%**, **47** false alarms, **81.05% precision**, epoch **78** | AdamW; learning rate 0.002; weight decay 0.001; momentum 0.9. Selected from nine 100-epoch runs. |
-| Failure-notebook comparison | **49** newly found insects; **4** newly missed insects | Validation; uses the failure notebook's box matcher. [Counting methods](results/submission/measurement_notes.md) |
+| Later grid-search winner | Validation **201/219 = 91.78%**, **47** false alarms, **81.05% precision**, epoch **78** | AdamW; learning rate 0.002; weight decay 0.001; momentum 0.9. Selected from 18 100-epoch runs. Test: **181/208 = 87.0%**, **41** false alarms. |
+| Failure-notebook comparison | **48** newly found insects; **3** newly missed insects | Validation; compares the check-in and epoch-59 models. [Comparison data](results/failure_analysis/comparison.json) |
 
 The presentation reports the epoch-59 combined model. The later grid search reports its selected model separately.
 [Measurement notes](results/submission/measurement_notes.md) describe the procedures, run comparisons, and counting methods.
 
+### Highlight video results
+
+The video was made after the presentation and reports the later grid search, not the epoch-59 presentation model.
+Its result is **188/208 = 90.4% test recall**: 20 missed insects, 47 false alarms, 80.0% precision.
+
+- Model: learning rate 0.002, weight decay 0.0001, momentum 0.9, all augmentations. [Checkpoint](models/trained/all_augmentation_grid_search/augmentations/lr-0-002-wd-0-0001-momentum-0-9-d0ba1fae4ab4/best_val_recall.pt), epoch 78, chosen by that run's validation recall (197/219 = 90.0%).
+- Notebook 04's **Test every validation-selected model** section scored each of the 18 runs on the test split. This run had the highest test recall. It tied with weight decay 0.0005 (188/208, 66 false alarms), and the video uses the run with fewer false alarms.
+- **Selection:** 90.4% is the highest observed recall after comparing test scores, rather than an independent estimate of the chosen configuration's performance. The run ranked first on validation scored **181/208 = 87.0%** on test.
+- The video's example detections and failure images come from the epoch-59 presentation model.
+
+| Number in the video | Source |
+| --- | --- |
+| About 1,800 photos; 1,497 / 150 / 140 photo splits | [Data and measurement](#data-and-measurement) |
+| Stock model: 0/208 test insects; 13 prompts tried | [Selected checkpoints](#selected-checkpoints-and-later-tuning); [prompt summary](results/submission/prompt_summary.csv) |
+| Fine-tuned: 188/208 = 90.4% test recall | [grid test counts](results/all_augmentation_grid_search/test/test_counts.csv) |
+| Missed caterpillar, bright-hole and overlapping-leaf false alarms | [Failure cases](#failure-cases-and-limits) |
+
 ### Results linked to code
 
-Run these commands from the repository root. Table generation reads saved measurements; evaluation commands run the detector again.
+Notebook entries name the section to read after running that notebook top to bottom. Commands run from the repository root.
 
 | Reported result | Produced by | Saved output |
 | --- | --- | --- |
 | Dataset sizes and label counts | `python -m src.reproduce tables` | [dataset_counts.csv](results/submission/dataset_counts.csv) |
-| Presentation's eight test results | `python -m src.reproduce evaluate --group selected --split test` | [Reported table](results/submission/presentation_test.csv); new runs: `results/submission/recheck/selected/test/comparison.csv` |
-| Selected validation results | `python -m src.reproduce evaluate --group selected --split val` | [Reported table](results/submission/presentation_validation.csv); new runs: `results/submission/recheck/selected/val/comparison.csv` |
-| Test bars and validation curves | `python -m src.reproduce figures` | [Test bars](results/submission/figures/presentation_test_recall.png); [validation curves](results/submission/figures/experiment_validation_curves.png) |
+| Presentation's eight test results | Notebook 03: **Performance of all selected models**; `python -m src.reproduce evaluate --group selected --split test` | [Reported table](results/submission/presentation_test.csv); new runs: `results/submission/recheck/selected/test/comparison.csv` |
+| Selected validation results | Notebook 03: **Performance of all selected models**; `python -m src.reproduce evaluate --group selected --split val` | [Reported table](results/submission/presentation_validation.csv); new runs: `results/submission/recheck/selected/val/comparison.csv` |
+| Nine-model README comparison and validation curves | `python -m src.reproduce figures`, using the notebook 03 and 04 measurements | [Nine-model table](results/submission/readme_test.csv); [test bars](results/submission/figures/presentation_test_recall.png); [validation curves](results/submission/figures/experiment_validation_curves.png) |
 | Check-in baseline, precision, recall, and mAP50 | `python -m src.reproduce evaluate --group historical --split val` | [checkin.csv](results/submission/checkin.csv); [original measurements](results/final_insect_training/val/comparison.csv) |
-| Original fixed-epoch comparison | `python -m src.reproduce evaluate --group historical --split test` | [historical_fixed_epoch.csv](results/submission/historical_fixed_epoch.csv) |
-| Stock prompts and low-confidence results | `python -m src.reproduce prompts --split val` and `--split test`; notebook **Score** and **Other prompts** sections listed above | [prompt_summary.csv](results/submission/prompt_summary.csv); [raw results](results/prompt_sweep/); new sweeps: `results/submission/recheck/prompts/<split>/stock_prompt_sweep.csv` |
-| Nine-trial search and winning hyperparameters | Notebook 04: **Load or train the models**, **Compare the models**, **See how learning changed over time**; `python -m src.reproduce evaluate --group grid --split val` | [grid_search.csv](results/submission/grid_search.csv); [winner](results/submission/grid_winner.json); [curves](results/all_augmentation_grid_search/) |
+| Original fixed-epoch comparison | Notebook 03: **What the historical fixed-budget results show**; `python -m src.reproduce evaluate --group historical --split test` | [historical_fixed_epoch.csv](results/submission/historical_fixed_epoch.csv) |
+| Stock prompts and low-confidence results | `02_stock_insect_baseline_wills_test.ipynb`: **Score**, **Other prompts**; `python -m src.reproduce prompts --split test` (or `--split val`) | [prompt_summary.csv](results/submission/prompt_summary.csv); [raw results](results/prompt_sweep/); new sweeps: `results/submission/recheck/prompts/<split>/stock_prompt_sweep.csv` |
+| 18-trial search and winning hyperparameters | Notebook 04: **Load or train the models**, **Compare the models**, **See how learning changed over time**; `python -m src.reproduce evaluate --group grid --split val` | [grid_search.csv](results/submission/grid_search.csv); [winner](results/submission/grid_winner.json); [curves](results/all_augmentation_grid_search/) |
+| Video: 188/208 = 90.4% test recall; grid winner 181/208 = 87.0% | Notebook 04: **Test every validation-selected model**; `python -m src.reproduce evaluate --group grid --split test` | [test_counts.csv](results/all_augmentation_grid_search/test/test_counts.csv); [grid_test.csv](results/submission/grid_test.csv); [test chart](results/all_augmentation_grid_search/test/selected_test_scores.png); new runs: `results/submission/recheck/grid/test/comparison.csv` |
 | Three-epoch quick run | `python -m src.quick_run --retrain` | [summary.json](results/quick_run/epochs_3/summary.json); [history](results/quick_run/epochs_3/training_history.csv) |
 | Presentation failure examples | Failure notebook: **Light Mistaken**, **Camouflaged**, **Leaf Damage and Discoloration**. `python -m src.reproduce figures` exports the recorded images. | [Caterpillar](results/submission/figures/img1674_best.jpg); [bright hole](results/submission/figures/img703_best.jpg); [leaf damage](results/submission/figures/img1208_best.jpg) |
-| 49 newly found and 4 newly missed insects | Failure notebook: **Best Model Vs. 3 Epoch** | [Notebook outputs](src/notebooks/03_failure_analysis.ipynb) |
+| 48 newly found and 3 newly missed insects | Failure notebook: **Best Model Vs. 3 Epoch** | [Comparison](results/failure_analysis/comparison.json); [check-in errors](results/failure_analysis/checkin_errors.csv); [epoch-59 errors](results/failure_analysis/best_errors.csv) |
 | All reported measurements and targets | `python -m src.reproduce tables` | [reported_claims.csv](results/submission/reported_claims.csv) |
 
 ### Failure cases and limits

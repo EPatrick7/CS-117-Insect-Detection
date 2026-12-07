@@ -1,7 +1,7 @@
 {
   "complete": true,
-  "completed_trials": 9,
-  "planned_trials": 9,
+  "completed_trials": 18,
+  "planned_trials": 18,
   "selection": "validation recall, then precision, then earlier epoch",
   "winner": {
     "trial": "lr=0.002, wd=0.001, momentum=0.9",

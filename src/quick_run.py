@@ -1,4 +1,4 @@
-"""Train the winning augmentation recipe for three epochs on the full training split."""
+"""Train a reported grid-search recipe on the full training split."""
 
 import argparse
 from datetime import datetime, timezone
@@ -7,8 +7,29 @@ from pathlib import Path
 from time import perf_counter
 
 
+def recipe_options(root, recipe):
+    """Read the recorded settings for either reported grid configuration."""
+    if recipe == "validation-winner":
+        source = root / "results/all_augmentation_grid_search/best_config.json"
+        selected = json.loads(source.read_text(encoding="utf-8"))
+        return source, selected["winner"]["trial"], dict(selected["training_options"])
+
+    source = root / (
+        "models/trained/all_augmentation_grid_search/augmentations/"
+        "lr-0-002-wd-0-0001-momentum-0-9-d0ba1fae4ab4/export_manifest.json"
+    )
+    exported = json.loads(source.read_text(encoding="utf-8"))
+    # The wrapper supplies these shared arguments and paths through ExperimentSettings.
+    managed = {"epochs", "batch", "imgsz", "seed", "data", "model", "single_cls",
+               "patience", "val", "save", "workers"}
+    options = {key: value for key, value in exported["signature"][0].items() if key not in managed}
+    return source, exported["label"], options
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--recipe", choices=("validation-winner", "test-best"), default="validation-winner",
+                        help="validation-winner uses the original quick-run recipe; test-best uses the reported 90.4%% test-recall recipe.")
     parser.add_argument("--epochs", type=int, default=3, help="Training epochs (default: 3; use 100 for the full recipe).")
     parser.add_argument("--device", default="auto", help="auto selects CUDA when available; otherwise cpu. Also accepts 0, cpu, etc.")
     parser.add_argument("--retrain", action="store_true", help="Train a new model in a separate timestamped folder, even when saved results exist.")
@@ -18,18 +39,23 @@ def main():
         parser.error("--epochs must be a positive integer")
 
     root = Path(__file__).resolve().parents[1]
-    source = root / "results/all_augmentation_grid_search/best_config.json"
-    selected = json.loads(source.read_text(encoding="utf-8"))
-    options = dict(selected["training_options"])
+    source, trial, options = recipe_options(root, args.recipe)
     options["device"] = args.device
-    result_dir = Path("results/quick_run") / f"epochs_{args.epochs}"
+    result_dir = Path("results/quick_run")
     run_dir = Path("runs/quick_run")
     checkpoint_dir = Path("models/trained/quick_run")
+    if args.recipe != "validation-winner":
+        result_dir = result_dir / args.recipe
+        run_dir = run_dir / args.recipe
+        checkpoint_dir = checkpoint_dir / args.recipe
+    result_dir = result_dir / f"epochs_{args.epochs}"
     if args.retrain:
         attempt = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
         run_dir = run_dir / "repeats" / attempt
         checkpoint_dir = checkpoint_dir / "repeats" / attempt
     configuration = {
+        "recipe": args.recipe,
+        "grid_trial": trial,
         "recipe_source": source.relative_to(root).as_posix(),
         "epochs": args.epochs,
         "batch_size": 4,
@@ -80,7 +106,7 @@ def main():
     (settings.results / "configuration.json").write_text(
         json.dumps(configuration, indent=2) + "\n", encoding="utf-8",
     )
-    print(f"All augmentations, {args.epochs} epochs, device={options['device']}; full training split.")
+    print(f"All augmentations ({args.recipe}: {trial}), {args.epochs} epochs, device={options['device']}; full training split.")
     if args.epochs < 100:
         print("This shortened run demonstrates the training pipeline; it does not reproduce the 100-epoch scores.")
     started = perf_counter()

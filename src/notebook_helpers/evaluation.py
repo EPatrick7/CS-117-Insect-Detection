@@ -235,12 +235,14 @@ def _measure_test_rows(selected, rows, partial, settings):
         _write_csv(pl.DataFrame([r for r in rows if "recall" in r]), partial)
 
 
-def save_test_counts(comparison_runs, folder, settings, *, selected_epochs=None, include_checkin=True):
-    """Score supplied checkpoints, with an optional check-in reference and selected-epoch metadata."""
+def save_test_counts(comparison_runs, folder, settings, *, selected_epochs=None, include_checkin=True, force=False):
+    """Score supplied checkpoints; force=True reruns inference instead of reusing cached counts."""
     folder.mkdir(parents=True, exist_ok=True)
     output = folder / "test_counts.csv"
     partial = folder / "test_counts.partial.csv"
-    cached = _cached_test_rows([partial, output, settings.results / "reference_comparison/test_counts.csv"])
+    cached = [] if force else _cached_test_rows(
+        [partial, output, settings.results / "reference_comparison/test_counts.csv"]
+    )
     protocol = dict(
         split="test", confidence=settings.confidence, match_iou=MATCH_IOU, nms_iou=settings.nms_iou,
         image_size=settings.image_size, batch=EVALUATION_BATCH, single_cls=True, augment=False,

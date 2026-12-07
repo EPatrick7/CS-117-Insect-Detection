@@ -1,0 +1,50 @@
+{
+  "split": "val",
+  "images": 150,
+  "labeled_insects": 219,
+  "protocol": {
+    "confidence": 0.25,
+    "nms_iou": 0.45,
+    "match_iou": 0.5,
+    "image_size": 640,
+    "batch": 8,
+    "matcher": "src/error_analysis.py"
+  },
+  "models": {
+    "checkin": {
+      "checkpoint": "models/trained/checkin_epoch_3.pt",
+      "tp": 153,
+      "fn": 66,
+      "fp": 38
+    },
+    "best": {
+      "checkpoint": "models/trained/insect_detector.pt",
+      "tp": 198,
+      "fn": 21,
+      "fp": 43
+    }
+  },
+  "newly_found": 48,
+  "newly_missed": 3,
+  "fully_fixed_photos": [
+    "img1088.jpg",
+    "img1101.jpg",
+    "img1114.jpg",
+    "img1201.jpg",
+    "img1340.jpg",
+    "img1349.jpg",
+    "img1569.jpg",
+    "img1587.jpg",
+    "img1614.jpg",
+    "img1621.jpg",
+    "img293.jpg",
+    "img318.jpg",
+    "img612.jpg",
+    "img666.jpg",
+    "img709.jpg",
+    "img710.jpg",
+    "img712.jpg",
+    "img721.jpg",
+    "img831.jpg"
+  ]
+}

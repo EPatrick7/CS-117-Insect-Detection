@@ -3,6 +3,7 @@
 import json
 from dataclasses import asdict
 from importlib.metadata import version
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
@@ -10,6 +11,18 @@ import polars as pl
 from IPython.display import display
 
 from . import plots, runs, training
+from .settings import REPO_ROOT
+
+
+def saved_project_path(value):
+    """Resolve recorded artifact paths relative to this checkout, including older absolute paths."""
+    text = str(value).replace("\\", "/")
+    parts = text.split("/")
+    for folder in ("models", "results", "data"):
+        if folder in parts:
+            return REPO_ROOT.joinpath(*parts[parts.index(folder):])
+    path = Path(text)
+    return path if path.is_absolute() else REPO_ROOT / path
 
 
 def run_grid(trials, settings, *, allow_training=True):

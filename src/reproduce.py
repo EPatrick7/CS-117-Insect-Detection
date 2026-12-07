@@ -145,6 +145,13 @@ def make_tables():
               f"219 insects; checkpoint epoch {row['epoch']}; confidence 0.25", source)
     write_csv(OUTPUT / "presentation_test.csv", test_rows)
     write_csv(OUTPUT / "presentation_validation.csv", validation_rows)
+    readme_rows = [
+        {**test, "validation_recall": validation["recall"],
+         "selection": ("Stock pretrained model" if test["model"] == "Stock" else
+                       "Fixed three-epoch checkpoint" if test["model"] == "Check-in" else
+                       "Validation-selected checkpoint")}
+        for test, validation in zip(test_rows, validation_rows)
+    ]
     supplemental = [row for row in read_csv(comparison_folder() / "all_model_performance.csv")
                     if row["model"] not in PRESENTATION_MODELS]
     write_csv(OUTPUT / "supplemental_selected.csv", [{**row, "source": source} for row in supplemental])
@@ -234,15 +241,74 @@ def make_tables():
           f"{winner['val_tp']}/219; epoch {winner['best_epoch']}; {winner['trial']}; selected by validation", relative(GRID / "best_config.json"))
     claim("Grid winner validation precision", f"{100 * winner['val_precision']:.2f}%",
           f"{winner['val_tp']} finds; {winner['val_fp']} false positives; epoch {winner['best_epoch']}; {winner['trial']}", relative(GRID / "best_config.json"))
-    claim("Failure-analysis comparison", "49 newly found; 4 newly missed",
-          "Custom box matcher on validation; it counts 154 and 199 finds. Canonical Ultralytics counts are 153 and 198.",
-          "src/notebooks/03_failure_analysis.ipynb")
+    grid_test_source = GRID / "test/test_counts.csv"
+    grid_note = ""
+    if grid_test_source.is_file():
+        grid_test = portable_copy(read_csv(grid_test_source))
+        write_csv(OUTPUT / "grid_test.csv", grid_test)
+        evidence = relative(grid_test_source)
+        command = "python -m src.reproduce evaluate --group grid --split test"
+        winner_test = next(row for row in grid_test if row["model"] == winner["trial"])
+        claim("Grid winner test recall", f"{100 * float(winner_test['recall']):.1f}%",
+              f"{winner_test['tp']}/208; {winner_test['fp']} false positives; epoch {winner_test['epoch']}; validation-ranked winner",
+              evidence, command)
+        # The video reports the highest test recall among the 18 grid runs; ties go to fewer false positives.
+        video = min(grid_test, key=lambda row: (-int(row["tp"]), int(row["fp"])))
+        ties = sum(row["tp"] == video["tp"] for row in grid_test)
+        claim("Highlight video test recall", f"{100 * float(video['recall']):.1f}%",
+              f"{video['tp']}/208; {video['fp']} false positives; epoch {video['epoch']}; {video['model']}; "
+              f"highest test recall of {len(grid_test)} grid runs ({ties} tied); not the validation-ranked winner",
+              evidence, command)
+        video_validation = next(row for row in grid_rows if row["trial"] == video["model"])
+        readme_rows.append({
+            "model": "Tuned grid model", "selected_epoch": int(video["epoch"]),
+            "trained_epochs": int(video["stopped_epoch"]),
+            "confidence": float(video["confidence"]), "match_iou": float(video["match_iou"]),
+            "nms_iou": float(video["nms_iou"]), "image_size": int(video["image_size"]),
+            "split": video["split"], "images": int(video["images"]),
+            "labeled_insects": int(video["tp"]) + int(video["fn"]),
+            "found": int(video["tp"]), "missed": int(video["fn"]),
+            "false_alarms": int(video["fp"]), "recall": float(video["recall"]),
+            "precision": int(video["tp"]) / (int(video["tp"]) + int(video["fp"])),
+            "source": evidence, "validation_recall": float(video_validation["val_recall"]),
+            "selection": f"Highest observed test recall among {len(grid_test)} grid runs; ties use fewer false alarms",
+            "trial": video["model"], "checkpoint": video["checkpoint"],
+            "validation_source": relative(GRID / "leaderboard.csv"),
+        })
+        grid_note = (
+            f"The validation-ranked grid winner found {winner_test['tp']}/208 test insects "
+            f"({100 * float(winner_test['recall']):.1f}%). "
+            f"The README's tuned grid model found {video['tp']}/208 "
+            f"({100 * float(video['recall']):.1f}%), with {video['fp']} false alarms. "
+            f"It had the highest observed test recall among {len(grid_test)} grid runs; "
+            "ties use fewer false alarms. Each run's checkpoint was selected on validation, "
+            "but the highlighted configuration was selected by comparing test results.\n"
+        )
+    write_csv(OUTPUT / "readme_test.csv", readme_rows)
+    failure_source = ROOT / "results/failure_analysis/comparison.json"
+    failure = read_json(failure_source)
+    failure_checkin = failure["models"]["checkin"]
+    failure_best = failure["models"]["best"]
+    claim("Failure-analysis comparison",
+          f"{failure['newly_found']} newly found; {failure['newly_missed']} newly missed",
+          f"Validation; {failure['images']} photos / {failure['labeled_insects']} insects; "
+          f"{failure_checkin['tp']} check-in finds and {failure_best['tp']} combined-model finds; "
+          f"confidence {failure['protocol']['confidence']}; match IoU {failure['protocol']['match_iou']}",
+          relative(failure_source), "Notebook 03_failure_analysis.ipynb: Best Model Vs. 3 Epoch")
+    failure_note = (
+        f"The fresh failure-notebook evaluation found {failure_checkin['tp']} validation insects with the check-in model "
+        f"and {failure_best['tp']} with the combined model, with {failure['newly_found']} newly found and "
+        f"{failure['newly_missed']} newly missed insects. The computed comparison and per-photo errors are saved in "
+        "results/failure_analysis/.\n"
+        "Earlier notebook captions reported 154/199 finds and 49 newly found / 4 newly missed; these remain historical text. "
+        "The original prediction files were not archived, so the source of that difference cannot be verified.\n\n"
+    )
     quick_source = ROOT / "results/quick_run/epochs_3/summary.json"
     if quick_source.is_file():
         quick = read_json(quick_source)
         score = quick["validation"]
         context = (f"{quick['epochs_completed']} epochs; selected epoch {quick['best_epoch']}; "
-                   f"{score['tp']}/{score['tp'] + score['fn']} validation insects; all augmentations; best saved hyperparameters")
+                   f"{score['tp']}/{score['tp'] + score['fn']} validation insects; all augmentations; validation-ranked grid recipe")
         for key, label in (("tp", "finds"), ("fn", "misses"), ("fp", "false positives")):
             claim(f"Quick run validation {label}", score[key], context, relative(quick_source), "python -m src.quick_run")
         for key in ("recall", "precision"):
@@ -259,10 +325,9 @@ def make_tables():
         "The stock test result is 0.0%. The validation reference line is the 13-prompt mean, which rounds to 0.04%.\n\n"
         "The check-in reported 1.37% stock recall at confidence 0.01. The saved confidence curve supports this rounded value.\n"
         "The older saved insect prompt sweep found 2 of 219 insects, or 0.91%, at that cutoff.\n\n"
-        + recheck_note +
-        "The failure notebook uses a separate box matcher. Its validation counts are 154 and 199, with 49 newly found and four newly missed insects.\n"
-        "The main tables use Ultralytics one-to-one counts of 153 and 198. Do not combine the two counting methods.\n\n"
-        "The grid winner has 91.78% validation recall at epoch 78. It is a later experiment and does not replace the presentation's epoch-59 detector.\n",
+        + recheck_note + failure_note +
+        "The grid winner has 91.78% validation recall at epoch 78. It is a later experiment and does not replace the presentation's epoch-59 detector.\n"
+        + grid_note + "\nThe three-epoch quick run uses the validation-ranked grid recipe. Its validation scores are separate from the 100-epoch models' test results.\n",
         encoding="utf-8",
     )
     print(f"Saved tables to {relative(OUTPUT)}")
@@ -302,7 +367,7 @@ def saved_model_records(group):
 
 
 def make_figures():
-    """Draw the presentation comparisons and export its three failure examples."""
+    """Draw the README comparison and export the presentation's failure examples."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -312,19 +377,19 @@ def make_figures():
     make_tables()
     folder = OUTPUT / "figures"
     folder.mkdir(parents=True, exist_ok=True)
-    rows = selected_scores()
-    names = ["Stock", "Check-in", "No aug.", "Mosaic only", "Shift/zoom only", "HSV only", "Flip only", "All augmentation"]
-    labels = [f"{name}\n{row['epoch']} epochs" if row["model"] in ("Stock", "Check-in")
-              else f"{name}\nepoch {row['epoch']}" for name, row in zip(names, rows)]
-    colors = ["#7E8EA5", "#7948A4", "#5A6673", "#258D46", "#356FBC", "#C58B08", "#B8518B", "#00858B"]
-    fig, ax = plt.subplots(figsize=(15, 7))
+    rows = read_csv(OUTPUT / "readme_test.csv")
+    names = ["Stock", "Check-in", "No aug.", "Mosaic only", "Shift/zoom only", "HSV only", "Flip only", "All augmentation", "Tuned grid model"]
+    labels = [f"{name}\n{row['selected_epoch']} epochs" if row["model"] in ("Stock", "Check-in")
+              else f"{name}\nepoch {row['selected_epoch']}" for name, row in zip(names, rows)]
+    colors = ["#7E8EA5", "#7948A4", "#5A6673", "#258D46", "#356FBC", "#C58B08", "#B8518B", "#00858B", "#C45B24"]
+    fig, ax = plt.subplots(figsize=(16.5, 7))
     values = [100 * float(row["recall"]) for row in rows]
     bars = ax.bar(range(len(rows)), values, color=colors, width=0.72)
     for bar, value, row in zip(bars, values, rows):
         ax.text(bar.get_x() + bar.get_width() / 2, value + 2, f"{value:.1f}%",
                 ha="center", fontsize=15, weight="bold", color="#22304B")
         if value:
-            ax.text(bar.get_x() + bar.get_width() / 2, value / 2, f"{row['tp']}/{int(row['tp']) + int(row['fn'])}",
+            ax.text(bar.get_x() + bar.get_width() / 2, value / 2, f"{row['found']}/{row['labeled_insects']}",
                     ha="center", va="center", fontsize=14, color="white")
     ax.set_xticks(range(len(rows)), labels, fontsize=11)
     ax.set_ylim(0, 108)
@@ -333,12 +398,17 @@ def make_figures():
     ax.grid(axis="y", color="#E1E6ED")
     ax.spines[["top", "right", "left"]].set_visible(False)
     ax.set_title("Test recall by training configuration\n"
-                 f"{rows[0]['images']} test photos / {int(rows[0]['tp']) + int(rows[0]['fn'])} insects   |   Confidence ≥ 0.25   |   Match IoU ≥ 0.50",
+                 f"{rows[0]['images']} test photos / {rows[0]['labeled_insects']} insects   |   Confidence ≥ 0.25   |   Match IoU ≥ 0.50",
                  loc="left", fontsize=16, pad=20)
-    fig.text(0.075, 0.025, "Labels show selected checkpoints. Every long run trained for 100 epochs.", fontsize=11)
-    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    fig.text(0.075, 0.05, "Labels show selected checkpoints. Every long run trained for 100 epochs.", fontsize=11)
+    if len(rows) > len(PRESENTATION_MODELS):
+        fig.text(0.075, 0.02, "Tuned grid model: highest observed test recall among 18 trials; checkpoint selected on validation.", fontsize=11)
+    fig.tight_layout(rect=(0, 0.075, 1, 1))
     fig.savefig(folder / "presentation_test_recall.png", dpi=160, bbox_inches="tight")
-    fig.savefig(folder / "presentation_test_recall.svg", bbox_inches="tight")
+    svg_path = folder / "presentation_test_recall.svg"
+    fig.savefig(svg_path, bbox_inches="tight")
+    svg_path.write_text("\n".join(line.rstrip() for line in svg_path.read_text(encoding="utf-8").splitlines()) + "\n",
+                        encoding="utf-8")
     plt.close(fig)
 
     selection = read_json(comparison_folder() / "validation_selection.json")
@@ -350,7 +420,7 @@ def make_figures():
         selected[row["model"]] = summary["best_epoch"]
     runs.append(("Combined, with mosaic", pl.read_csv(RESULTS / "histories/mosaic_epoch_100.csv"),
                  ROOT / "models/trained/insect_detector.pt"))
-    selected["Combined, with mosaic"] = int(next(row["epoch"] for row in rows if row["model"] == "Combined, with mosaic"))
+    selected["Combined, with mosaic"] = int(next(row["selected_epoch"] for row in rows if row["model"] == "All augmentation"))
     mean = next(row["mean_recall"] for row in prompt_summaries()
                 if row["split"] == "val" and row["confidence"] == 0.25)
     plots.plot_experiment_validation(runs, selected, folder,
